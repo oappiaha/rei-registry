@@ -8,14 +8,14 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 from test_buyer_access import confirm, link_token, mails
 from test_checkout import ingest, intent, process
 from test_identity import csrf
 from test_ownership import order_snapshot
 
 from app.identity import COOKIE, digest, now
-from app.models import LoginSession, Ownership, Person, Purchase
+from app.models import LoginSession, Ownership, Person, Purchase, Vessel
 
 pytest_plugins = ["test_connected"]
 
@@ -99,12 +99,16 @@ def test_owner_sees_living_page_others_see_public_record(claimed):
 
 
 def test_room_collection_and_counts_stay_behind_sign_in(claimed):
-    client, *_ = claimed
+    client, conn, *_ = claimed
+    # The sample season is not Season 1; AW26 stays visible even after its event.
+    assert 'class="garden-signature">Season 1' not in client.get("/v/sample-haru-orange").text
+    conn.execute(update(Vessel).where(Vessel.chip_id == CHIP).values(season="AW26"))
     signed_in = client.get("/v/sample-haru-orange").text
     assert "<dt>pulls</dt>" in signed_in and "<dt>in the world</dt>" in signed_in
     client.cookies.clear()
     public = client.get("/v/sample-haru-orange").text
-    assert "Haru · orange" in public and 'class="garden-signature">Season 1' in public
+    assert "Haru · orange" in public
+    assert 'class="garden-signature">Season 1' in public
     assert "<dt>in the room</dt>" not in public
     for gated in ("also in the room", "<dt>pulls</dt>", "<dt>in the world</dt>", "data-pull"):
         assert gated not in public
@@ -155,4 +159,7 @@ def test_unknown_record_offers_real_ways_back(checkout, monkeypatch):
     client, _, _, factory = checkout
     monkeypatch.setattr("app.main.Session", factory)
     page = client.get("/zzzzzzzzzz").text
-    assert "still finding its way" in page and 'href="/garden"' in page
+    assert ">Page not found.</h1>" in page and 'href="/world">The World</a>' in page and 'href="/garden"' not in page
+    assert 'href="/you">Your Rei’s</a>' in page
+    client.cookies.clear()
+    assert 'href="https://reibyrei.com/collections/all">Back to shop</a>' in client.get("/zzzzzzzzzz").text

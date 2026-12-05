@@ -1,0 +1,13 @@
+/* Missing record (record.html, mode unknown only; loaded after records.css).
+   A short, centred message under World's storefront header: bounded width on desktop,
+   actions side by side from 600px and stacked full-width on phones. Every rule is scoped to .mode-unknown. */
+main.record-shell.mode-unknown{max-width:none;padding-top:clamp(40px,12vh,128px);padding-bottom:96px}
+.mode-unknown .record-error{max-width:520px;margin:0 auto;text-align:center}
+.mode-unknown .record-error h1{font-family:ReiCaslon,Georgia,serif;font-style:normal;font-weight:400;font-size:clamp(34px,8vw,52px);line-height:1.08;letter-spacing:-.01em;margin:0}
+.mode-unknown .record-error p{font-size:16px;line-height:1.55;color:var(--muted);max-width:32ch;margin:16px auto 0}
+.mode-unknown .record-error-actions{display:flex;flex-direction:column;gap:12px;max-width:320px;margin:36px auto 0}
+.mode-unknown .record-error-actions .button{width:100%;min-height:48px}
+@media(min-width:600px){
+  .mode-unknown .record-error-actions{flex-direction:row;justify-content:center;max-width:none}
+  .mode-unknown .record-error-actions .button{width:auto;flex:0 1 200px;min-width:176px}
+}

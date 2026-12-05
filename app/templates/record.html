@@ -7,16 +7,19 @@
 <link rel="icon" href="/static/rei-logo.webp">
 <link rel="stylesheet" href="/static/style.css?v=compact-20261021"><link rel="stylesheet" href="/static/records.css?v=stack-20261113">
 {% if canonical is defined %}<link rel="canonical" href="{{ canonical }}">{% endif %}
-<link rel="stylesheet" href="/static/motion.css?v=viewport-tabs-20261205-v2"><script src="/static/motion.js?v=viewport-tabs-20261205-v2"></script>
+<link rel="stylesheet" href="/static/motion.css?v=viewport-tabs-20261205-v2"><script src="/static/motion.js?v=viewport-tabs-20261205-v2"></script>{% if mode == 'unknown' %}
+<link rel="stylesheet" href="/static/storefront-header.css?v=mobile-menu-20261205"><script src="/static/storefront-header.js?v=mobile-menu-20261205-v2"></script>
+<link rel="stylesheet" href="/static/record-error.css?v=page-not-found-20261205">{% endif %}
 <link rel="expect" href="#motion-ready" blocking="render">
 {% if owned or csrf or also %}<script src="/static/records.js?v=motion-20261031" defer></script>{% endif %}
 {% if can_claim_card %}<script src="/static/entry-garden.js?v=copy-20261031" defer></script>{% endif %}
 </head>
 <body>
-{# Owner view and the colorway record sit under their tab; a public tap belongs to no tab. #}
-{% with show_nav=true, current=('you' if owned else ('garden' if mode == 'colorway' else none)), viewer=viewer %}{% include '_header.html' %}{% endwith %}
+{# Owner view and the colorway record sit under their tab; a public tap belongs to no tab.
+   A missing record wears World's storefront header (no tab selected); valid records keep the registry header. #}
+{% if mode == 'unknown' %}{% with show_nav=true, current=none, storefront_header=true, viewer=viewer %}{% include '_header.html' %}{% endwith %}{% else %}{% with show_nav=true, current=('you' if owned else ('garden' if mode == 'colorway' else none)), viewer=viewer %}{% include '_header.html' %}{% endwith %}{% endif %}
 <main class="product-shell record-shell mode-{{ mode }}{% if owned %} is-owner{% endif %} has-nav">
-{% if environment != 'production' %}<p class="label center sample">local registry · sample data</p>{% endif %}
+{% if environment != 'production' and mode != 'unknown' %}<p class="label center sample">local registry · sample data</p>{% endif %}
 {% if mode == 'home' %}
 <h1 class="q">each Rei has a story.</h1>
 
@@ -26,13 +29,14 @@
 </div>
 <nav class="destination-more" aria-label="more of rei"><ul><li><a href="/atlas">the atlas</a></li><li><a href="/world">the world</a></li><li><a href="/tv">rei tv</a></li></ul></nav>
 {% elif mode == 'unknown' %}
-<h1 class="q">this Rei is still finding its way.</h1>
-<p class="center">we couldn't find its record. check the link, or try the tap again.</p>
-
-<div class="record-actions">
-<a class="button" href="/garden">go to the garden</a>
-{% if viewer %}<a class="button secondary" href="/you">see your Rei's</a>{% else %}<a class="button secondary" href="/">return to rei</a>{% endif %}
+<section class="record-error" aria-labelledby="record-error-title">
+<h1 id="record-error-title">Page not found.</h1>
+<p>Check the link or try your card again.</p>
+<div class="record-error-actions">
+<a class="button" href="/world">The World</a>
+{% if viewer %}<a class="button secondary" href="/you">Your Rei’s</a>{% else %}<a class="button secondary" data-native-navigation href="https://reibyrei.com/collections/all">Back to shop</a>{% endif %}
 </div>
+</section>
 {% else %}
 {% set rei = color.public_name %}
 {% set states = {'unclaimed': 'waiting for its person', 'sold': 'bought · waiting to be claimed', 'claimed': 'found its person', 'rehomed': 'between people'} %}

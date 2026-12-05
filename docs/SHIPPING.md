@@ -28,3 +28,9 @@ Review branches only; production, customer data, Shopify, payments and messaging
 The World heading is centered below 768px. Its empty state shows the existing wreath in a slow CSS turn above rei TV and Atlas links; reduced motion stops the turn. Both destinations remain available without JavaScript. Journal and populated World presentation stay unchanged, as do the shared header, tabs and transitions.
 
 Claude Code verified 47 focused browser checks. Root independently verified 78 Chrome/WebKit checks at 320/390/430/768/1440px, actual destination taps and Back, keyboard activation, reduced motion, no-JS navigation, Journal video preservation and browser-injected empty/populated negative cases. Fifteen focused Python tests pass. Production and all customer/provider data remain unchanged; review branch only. The private preview now supports its World entry directly.
+
+
+## Missing-record recovery · 2026-12-05
+Missing records now use the shared storefront header, a compact centered message and 48px recovery buttons. The World is always available; signed-in visitors can open Your Rei’s and signed-out visitors return to the shop. Valid NFC and colorway pages are unchanged.
+
+Claude Code checked 112 browser cases; root independently checked 76 Chrome/WebKit cases at 320/390/1440px, including actual World/shop/You recovery and Back, keyboard, reduced motion, no-JS links and the private preview write barriers. Six focused record tests pass. A pre-existing test fixture mismatch was corrected by explicitly giving the sample bag AW26 before checking its permanent Season 1 label; privacy assertions remain intact. Production unchanged; review branch only.
