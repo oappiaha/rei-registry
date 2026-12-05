@@ -1,0 +1,81 @@
+{# Public World (/world) and Rei TV (/tv) indexes. Published entries only.
+   Context: section 'world'|'tv', heading, entries[], channels[{key,label}], active_channel, is_admin, viewer, canonical_url.
+   Every optional field has a default: this page renders with just title + slug per entry. #}
+{% set section = section|default('world') %}
+{% set is_tv = section == 'tv' %}
+{% set base = '/tv' if is_tv else '/world' %}
+{% set heading = heading|default('Rei TV' if is_tv else 'The World') %}
+{% set entries = entries or [] %}
+{% set channels = channels or [] %}
+{% set active_channel = active_channel or '' %}
+{% set months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+{% set active_label = (channels|selectattr('key', 'equalto', active_channel)|map(attribute='label')|first) or '' if active_channel else '' %}
+{% macro stamp(iso) %}{% if iso and iso|length >= 10 and iso[4] == '-' and iso[5:7]|int in range(1, 13) %}{{ iso[8:10]|int }} {{ months[iso[5:7]|int - 1] }} {{ iso[0:4] }}{% endif %}{% endmacro %}
+{% macro card(e, feature=false) %}
+{% set href = e.url or (base ~ '/' ~ (e.slug or '')) %}
+{% set label = e.channel_label if is_tv else '' %}
+<li class="ed-item{% if feature %} is-feature{% endif %}"><a class="ed-card" href="{{ href }}">
+<span class="ed-media {{ 'is-wide' if is_tv else 'is-tall' }}{% if not e.cover_url %} is-blank{% endif %}">
+{% if e.cover_url %}<img src="{{ e.cover_url }}" alt="{{ e.cover_alt or '' }}" width="{{ 1600 if is_tv else 1200 }}" height="{{ 900 if is_tv else 1500 }}"{% if feature %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">{% endif %}
+{% if is_tv and (e.embed_url or e.video_url) %}<span class="ed-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>{% endif %}
+</span>
+<span class="ed-meta">
+<span class="ed-label">{% if label %}{{ label }} · {% endif %}{{ e.season or 'Season 1' }}{% set d = stamp(e.published_at) %}{% if d|trim %} · {{ d|trim }}{% endif %}</span>
+<span class="ed-name">{{ e.title or e.slug or 'Untitled' }}</span>
+{% if e.summary %}<span class="ed-summary">{{ e.summary }}</span>{% endif %}
+</span></a></li>
+{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>rei · {{ (heading|lower) }}{% if active_label %} · {{ active_label|lower }}{% endif %}</title>
+<meta name="description" content="{{ 'Films and broadcasts from inside the world of Rei.' if is_tv else 'Stories, photographs and notes from the world of Rei.' }}">
+{% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">
+<meta property="og:url" content="{{ canonical_url }}">{% endif %}
+<meta property="og:title" content="{{ heading }}"><meta property="og:type" content="website">
+<link rel="icon" href="/static/rei-logo.webp">
+<link rel="stylesheet" href="/static/style.css?v=compact-20261021">
+<link rel="stylesheet" href="/static/motion.css?v=viewport-tabs-20261205-v2"><script src="/static/motion.js?v=viewport-tabs-20261205-v2"></script><link rel="expect" href="#motion-ready" blocking="render">
+<link rel="stylesheet" href="/static/editorial.css?v=wtv-20261123"><script src="/static/editorial.js?v=wtv-20261123" defer></script>
+</head>
+<body>
+{% with show_nav=true, current=section, viewer=viewer|default(none) %}{% include '_header.html' %}{% endwith %}
+<main class="ed ed-index ed-{{ section }} has-nav" id="main">
+<header class="ed-masthead">
+<h1 class="ed-title">{{ heading }}</h1>
+<p class="ed-voice">{{ 'the broadcast from inside the world.' if is_tv else 'the room empties into the city.' }}</p>
+{% if is_admin and entries %}<a class="ed-admin" href="/admin/content/new?kind={{ section }}">add {{ 'a film' if is_tv else 'a story' }}</a>{% endif %}
+</header>
+
+{% if is_tv and channels %}
+<nav class="ed-channels" aria-label="channels" data-channels>
+<a href="/tv"{% if not active_channel %} aria-current="page"{% endif %}>all</a>
+{% for c in channels %}<a href="/tv?channel={{ c.key|urlencode }}"{% if c.key == active_channel %} aria-current="page"{% endif %}>{{ c.label }}</a>{% endfor %}
+</nav>
+{% endif %}
+
+{% if entries %}
+<ul class="ed-list" aria-label="{{ (active_label or heading)|lower }}">
+{% for e in entries %}{{ card(e, loop.first) }}{% endfor %}
+</ul>
+{% else %}
+<section class="ed-empty" aria-labelledby="ed-empty-line">
+<p class="ed-empty-line" id="ed-empty-line">{% if active_label %}Nothing in {{ active_label }} yet.{% elif is_tv %}No films yet.{% else %}No stories yet.{% endif %}</p>
+{% if active_label %}<p><a class="ed-text-link" href="/tv">all channels</a></p>{% endif %}
+{% if is_admin %}<p><a class="ed-text-link" href="/admin/content/new?kind={{ section }}">add {{ 'a film' if is_tv else 'a story' }}</a></p>{% endif %}
+</section>
+{% endif %}
+
+<nav class="ed-more" aria-label="more of rei"><ul>
+<li><a href="/world"{% if section == 'world' %} aria-current="page"{% endif %}>the world</a></li>
+<li><a href="/tv"{% if section == 'tv' %} aria-current="page"{% endif %}>rei tv</a></li>
+<li><a href="/atlas">atlas</a></li>
+<li><a href="/you">you</a></li>
+<li><a href="https://reibyrei.com">shop</a></li>
+</ul></nav>
+<i id="motion-ready" hidden></i>
+</main>
+</body>
+</html>

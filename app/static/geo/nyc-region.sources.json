@@ -1,0 +1,23 @@
+{
+  "sources": {
+    "shore": "https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/arcgis/rest/services/NYC_Borough_Boundary/FeatureServer/0/query?where=1=1&outFields=*&outSR=4326&f=pgeojson",
+    "water": "https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/arcgis/rest/services/NYC_Borough_Boundary_Water_Included/FeatureServer/0/query?where=1=1&outFields=*&outSR=4326&f=pgeojson",
+    "nta": "https://data.cityofnewyork.us/resource/9nt8-h7nd.json?$limit=500",
+    "earth": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_land.geojson",
+    "nj": "https://maps.nj.gov/arcgis/rest/services/Framework/Government_Boundaries/MapServer/8/query?where=1%3D1&geometry=-75%2C40%2C-73%2C41.5&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=NAME&outSR=4326&f=geojson&maxAllowableOffset=0.00006",
+    "nj-water": "https://maps.nj.gov/arcgis/rest/services/Framework/Government_Boundaries/MapServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+  },
+  "build": {
+    "bytes": 3303504,
+    "labels": 206,
+    "source_sha256": {
+      "shore": "59b74d00651b075807d1cdace69338aeb14f605899bb1a6c84cb25247b9c244e",
+      "water": "c983483e82d0013cb265a6057c5c14a22ec73c1205f0b22ea9d989d5fd1f6540",
+      "nta": "87ceea193090e363b43ce6ac521a3408c7200da57830958e0be6ccdf3071ea81",
+      "earth": "1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416",
+      "nj": "e45a3fd0d0c902ce52db2775f294eb6bb2f0d1206cb3fd9049e7ada99014f264",
+      "nj-water": "4b71f3518833019449e2a8560c246306557ee2fc654942902b9bea88b815c80f"
+    },
+    "output_sha256": "7ced58aeefc7b57177475dda72c8b140fc041830a511c1f546935432c481f90b"
+  }
+}

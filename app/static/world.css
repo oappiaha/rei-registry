@@ -1,0 +1,185 @@
+/* The World (/world): season, films, Rei TV doorway, the vertical gallery archive.
+   Built on style.css tokens (ink, grey, line, soft, ReiCaslon / Oswald / Newsreader).
+   White field, ink, hairlines. Colour lives only in photographs and, inside the doorway's little
+   television, the cream set and its red LIVE marker. Everything is scoped under .wd / .wd-lb.
+   The 860px breakpoint is measured on the page container (main.wd), not the viewport. */
+
+/* VT323 is self-hosted by root at /static/fonts/vt323.woff2 (OFL beside it). Broadcast text only:
+   the doorway's ON NOW line, timecodes and the little TV's on-screen display. */
+@font-face{font-family:VT323;src:url('/static/fonts/vt323.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+
+main.wd{container:wd/inline-size;max-width:var(--max);padding-top:clamp(24px,4.5vw,60px);padding-bottom:calc(var(--nav-h) + 48px + env(safe-area-inset-bottom));text-align:left}
+.wd a{text-underline-offset:4px}
+.wd img{display:block;max-width:100%;height:auto}
+.wd button{font:inherit;color:inherit}
+.wd-label{font-family:var(--label);font-size:11px;letter-spacing:var(--track);text-transform:uppercase;color:var(--grey);font-weight:400;line-height:1.5;margin:0}
+.wd-link{display:inline-flex;align-items:center;min-height:44px;font:400 11px/1.4 var(--label);letter-spacing:var(--track);text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.wd-link:hover{text-decoration-thickness:2px}
+.wd-preview{margin:0 0 18px;padding:10px 14px;border:1px solid var(--ink);font:400 11px/1.5 var(--label);letter-spacing:var(--track);text-transform:uppercase}
+.wd-quiet{font-family:var(--voice);font-style:italic;font-size:clamp(18px,2.2cqw,24px);line-height:1.4;color:var(--grey);margin:0}
+
+/* ---------- masthead ---------- */
+.wd-masthead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 24px;padding-bottom:clamp(14px,2.4cqw,24px);border-bottom:1px solid var(--line)}
+.wd-title{font-family:ReiCaslon,Georgia,serif;font-weight:400;font-size:clamp(46px,8cqw,96px);line-height:.95;letter-spacing:-.01em;margin:0}
+.wd-voice{font-family:var(--voice);font-style:italic;font-size:clamp(16px,1.6cqw,19px);color:var(--grey);margin:0}
+.wd-admin-row{margin:6px 0 0}
+.wd-nojs{padding:24px 0;border-bottom:1px solid var(--line)}
+.wd-nojs h2,.wd-nojs h3{font-family:ReiCaslon,Georgia,serif;font-weight:400;font-size:28px;margin:6px 0}
+
+/* ---------- section heads ---------- */
+.wd-rowhd{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin-bottom:12px}
+.wd-h2{font-family:ReiCaslon,Georgia,serif;font-weight:400;font-size:clamp(24px,3cqw,30px);line-height:1.1;margin:0}
+
+/* ---------- season ---------- */
+.wd-season{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(16px,3cqw,36px);margin-top:clamp(20px,3cqw,32px);align-items:end}
+.wd-season.is-solo{grid-template-columns:minmax(0,1fr)}
+.wd-zoom{display:block;width:100%;margin:0;padding:0;border:0;background:none;cursor:zoom-in;text-align:left}
+.wd-zoom:focus-visible{outline-offset:4px}
+.wd-hero img{width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--soft)}
+.wd-hero.is-missing,.wd-blank{display:grid;place-items:center;width:100%;background:var(--soft);border:1px solid var(--line);color:var(--grey)}
+.wd-hero.is-missing{aspect-ratio:16/10;cursor:default}
+.wd-blank{aspect-ratio:var(--ar,4/5);padding:8px;text-align:center}
+.wd-blank span{font:400 10.5px/1.4 var(--label);letter-spacing:var(--track);text-transform:uppercase}
+.wd-season-kicker{margin:0 0 4px}
+.wd-season-title{font-family:ReiCaslon,Georgia,serif;font-weight:400;font-size:clamp(34px,5cqw,56px);line-height:1;letter-spacing:-.005em;margin:6px 0 12px;text-wrap:balance}
+.wd-season-intro{font-family:var(--voice);font-style:italic;font-size:clamp(19px,2cqw,22px);line-height:1.45;color:var(--muted);margin:0 0 12px;max-width:34em}
+.wd-camp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.wd-camp .wd-zoom img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--soft)}
+
+/* ---------- films row ---------- */
+.wd-films{margin-top:clamp(28px,4cqw,48px)}
+.wd-filmrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 12px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.wd-filmrow:focus-visible{outline-offset:2px}
+.wd-film{flex:0 0 min(300px,72cqw);scroll-snap-align:start;display:block;text-decoration:none;color:var(--ink)}
+.wd-th{position:relative;display:block;aspect-ratio:16/9;background:#0a0a0a;overflow:hidden}
+.wd-th img{width:100%;height:100%!important;object-fit:cover;opacity:.92}
+.wd-tc{position:absolute;left:12px;bottom:9px;font:400 21px/1 VT323,ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#fff;text-shadow:1px 1px 0 #000}
+.wd-disc{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:#fff;border:1px solid var(--ink);display:grid;place-items:center;color:var(--ink)}
+.wd-disc svg{margin-left:3px}
+.wd-film-title{display:block;font-family:ReiCaslon,Georgia,serif;font-size:20px;line-height:1.2;margin-top:10px;text-wrap:balance}
+.wd-film:hover .wd-film-title{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.wd-film-meta{display:block;margin-top:4px}
+.wd-film:focus-visible{outline-offset:4px}
+
+/* ---------- Rei TV doorway ---------- */
+.wd-door{margin-top:clamp(28px,4cqw,52px);display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,3cqw,40px);align-items:center;color:var(--ink);text-decoration:none;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:22px 0}
+.wd-door:focus-visible{outline-offset:6px}
+.wd-door-on{display:block;font:400 clamp(18px,2cqw,22px)/1.25 VT323,ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);margin-bottom:6px;overflow-wrap:anywhere}
+.wd-door-title{display:block;font-family:ReiCaslon,Georgia,serif;font-weight:400;font-size:clamp(40px,6cqw,72px);line-height:.95;margin:0 0 8px}
+.wd-door-line{display:block;font-family:var(--voice);font-style:italic;font-size:clamp(18px,2cqw,21px);color:var(--muted);margin:0 0 16px}
+.wd-door:hover .wd-door-title{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.wd-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:#fff;font:400 11px/1 var(--label);letter-spacing:var(--track);text-transform:uppercase}
+.wd-door:hover .wd-btn{background:var(--ink);color:#fff}
+/* the little set: cream is allowed here, and only here */
+.wd-minitv{background:linear-gradient(160deg,#e6e2d9,#cfcabe);border-radius:20px;padding:12px;box-shadow:0 20px 30px -18px rgba(0,0,0,.35)}
+.wd-screen{position:relative;aspect-ratio:4/3;background:#0c0d0c;overflow:hidden;border-radius:12px/14px;isolation:isolate;box-shadow:inset 0 0 0 2px #000}
+.wd-screen video,.wd-screen .wd-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.06) saturate(.92)}
+.wd-screen video{opacity:0}
+.wd-screen.is-playing video{opacity:1}
+.wd-static{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.wd-screen.is-static .wd-static{opacity:.9}
+.wd-screen.is-grain .wd-static{opacity:.14}
+.wd-screen.is-off .wd-static{opacity:.55}
+.wd-lines{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(120% 95% at 50% 50%,transparent 55%,rgba(0,0,0,.65) 100%),radial-gradient(60% 40% at 28% 18%,rgba(255,255,255,.10),transparent 70%)}
+.wd-osd{position:absolute;top:7%;left:7%;font:400 max(14px,6.4cqw)/1 VT323,ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#f4f4ee;text-shadow:2px 2px 0 rgba(0,0,0,.7);pointer-events:none;white-space:nowrap}
+.wd-osd i{font-style:normal;color:#ff5a4f}
+.wd-screen{container-type:inline-size}
+.wd-screen.is-off .wd-osd{display:none}
+.wd-off{position:absolute;inset:auto 7% 9% 7%;font:400 max(14px,5.6cqw)/1.15 VT323,ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#f4f4ee;text-shadow:2px 2px 0 rgba(0,0,0,.7);pointer-events:none}
+
+/* ---------- archive ---------- */
+.wd-archive{margin-top:clamp(36px,5cqw,64px)}
+.wd-archive>.wd-rowhd{border-bottom:1px solid var(--line);padding-bottom:10px}
+.wd-chips{display:none}
+.wd-arch{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(20px,4cqw,56px);margin-top:20px}
+.wd-arch.is-solo{grid-template-columns:minmax(0,1fr)}
+.wd-rail{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 48px);overflow:auto}
+.wd-rail a{display:block;padding:8px 0 8px 14px;min-height:44px;border-left:1px solid var(--line);color:var(--grey);line-height:1.15;text-decoration:none}
+.wd-rail a:hover{color:var(--ink)}
+.wd-rail b{display:block;font-family:ReiCaslon,Georgia,serif;font-weight:400;font-size:19px;line-height:1.15}
+.wd-rail small{display:block;margin-top:3px;font:400 10px/1.3 var(--label);letter-spacing:var(--track);text-transform:uppercase}
+.wd-rail a.is-on{color:var(--ink);border-left:2px solid var(--ink);padding-left:13px}
+.wd-room{position:relative;padding-top:clamp(20px,3cqw,40px);scroll-margin-top:var(--wd-stick,24px)}
+.wd-vinyl{max-width:520px;margin-bottom:clamp(36px,6cqw,72px)}
+.wd-room-kicker{margin:0 0 10px}
+.wd-room-title{font-family:ReiCaslon,Georgia,serif;font-weight:400;font-size:clamp(40px,6cqw,72px);line-height:.95;letter-spacing:-.005em;margin:0 0 14px;text-wrap:balance}
+.wd-room-meta{font-family:var(--voice);font-style:italic;font-size:18px;color:var(--grey);margin:0 0 12px}
+.wd-room-txt{font:18px/1.7 Georgia,serif;color:#1a1a1a;max-width:46ch;margin:0 0 1em}
+.wd-room-quote{font-family:var(--voice);font-style:italic;font-size:clamp(22px,3cqw,30px);line-height:1.3;max-width:24em;margin:clamp(24px,4cqw,44px) 0 0}
+.wd-hang{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,3cqw,40px);row-gap:clamp(40px,6cqw,84px);align-items:start}
+.wd-work{grid-column:var(--col);margin-top:var(--dy,0);display:flex;flex-direction:column;gap:10px;border:0;padding:0;background:none;text-align:left;cursor:zoom-in;min-width:0}
+.wd-work.is-wide{flex-direction:row;align-items:flex-end;gap:18px}
+.wd-mat{display:block;flex:1;min-width:0;background:#fff;padding:10px;box-shadow:0 22px 30px -18px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.04);transition:transform .3s}
+.wd-work:hover .wd-mat{transform:translateY(-3px)}
+.wd-work:focus-visible{outline-offset:6px}
+/* Layout metadata places the work; the photograph keeps its full composition. */
+.wd-mat img{width:100%;height:auto;aspect-ratio:auto var(--ar,4/5);object-fit:contain;background:var(--soft)}
+.wd-mat .wd-blank{aspect-ratio:var(--ar,4/5)}
+.wd-tag{display:block;font-size:13px;line-height:1.35;max-width:170px;color:var(--ink)}
+.wd-work.is-wide .wd-tag{flex:0 0 130px;padding-bottom:6px}
+.wd-tag b{display:block;font:500 10px/1.4 var(--label);letter-spacing:var(--track);text-transform:uppercase;margin-bottom:3px}
+.wd-tag i{display:block;font-family:var(--voice);font-size:14px;color:var(--grey)}
+.wd-tag q{display:block;font-family:var(--voice);font-style:italic;font-size:15px;margin-top:6px;quotes:"\201C" "\201D"}
+.wd-floor{height:64px;margin-top:clamp(44px,6cqw,80px);background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.012) 60%,transparent);border-top:1px solid #d6d6d6}
+.wd-city{position:relative;height:200px;margin-top:10px}
+.wd-city svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px}
+.wd-city path{fill:none;stroke:#bdbdbd;stroke-width:1.4;vector-effect:non-scaling-stroke}
+.wd-city p{position:relative;margin:0;font-family:var(--voice);font-style:italic;font-size:clamp(22px,3.4cqw,34px)}
+.wd-empty{padding:clamp(28px,6cqw,64px) 0}
+/* nothing published: one quiet line, centred in the room, no placeholder media */
+.wd-empty.is-page{display:flex;align-items:center;justify-content:center;min-height:clamp(200px,40vh,420px);padding:clamp(40px,8cqw,96px) 0;text-align:center}
+.wd-empty .wd-link{margin-top:10px}
+
+/* ---------- narrow container: one column, chips, 6-col hang ---------- */
+@container wd (max-width:859px){
+  .wd-masthead{align-items:flex-start}
+  .wd-season{grid-template-columns:minmax(0,1fr);align-items:start}
+  .wd-hero img,.wd-hero.is-missing{aspect-ratio:4/5}
+  .wd-door{grid-template-columns:minmax(0,1fr)}
+  .wd-minitv{max-width:340px}
+  .wd-arch{grid-template-columns:minmax(0,1fr);margin-top:0}
+  .wd-rail{display:none}
+  .wd-chips{display:flex;position:sticky;top:0;z-index:20;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;background:#fff;padding:8px var(--gutter);margin:0 calc(-1 * var(--gutter));border-bottom:1px solid var(--line)}
+  .wd-chips::-webkit-scrollbar{display:none}
+  .wd-chips a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:#fff;font-family:var(--voice);font-style:italic;font-size:16px;color:var(--grey);text-decoration:none;white-space:nowrap}
+  .wd-chips a.is-on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .wd-hang{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:12px;row-gap:30px}
+  .wd-work,.wd-work.is-wide{grid-column:var(--colm);margin-top:var(--dym,0);flex-direction:column;align-items:stretch;gap:8px}
+  .wd-mat{padding:6px;flex:none}
+  .wd-work.is-wide .wd-tag{flex:none;padding-bottom:0}
+  .wd-room-txt{font-size:17px}
+  .wd-floor{margin-top:36px}
+}
+@container wd (max-width:420px){
+  .wd-tag{max-width:none}
+}
+
+/* ---------- lightbox (shared by season and archive) ---------- */
+html.wd-lb-open{overflow:hidden}
+.wd-lb{position:fixed;inset:0;z-index:100;background:#fff;color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px)}
+.wd-lb-top,.wd-lb-bot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
+.wd-lb-bot{padding-bottom:max(12px,env(safe-area-inset-bottom));align-items:flex-end;flex-wrap:wrap}
+.wd-lb-count{font:400 11px/1 var(--label);letter-spacing:var(--track);color:var(--grey);min-width:5ch}
+.wd-lb-tools{display:flex;gap:4px}
+.wd-lb button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid transparent;background:none;color:var(--ink);font:400 12px/1 var(--label);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.wd-lb button:hover:not(:disabled){text-decoration:underline;text-underline-offset:5px}
+.wd-lb button:disabled{opacity:.3;cursor:default}
+.wd-lb button[aria-pressed=true]{border-color:var(--ink)}
+.wd-lb button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wd-lb-track{display:flex;min-width:0;min-height:0;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.wd-lb-track::-webkit-scrollbar{display:none}
+.wd-lb-slide{flex:0 0 100%;min-width:0;min-height:0;height:100%;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:clamp(12px,2vmin,24px) max(12px,env(safe-area-inset-right)) clamp(12px,2vmin,24px) max(12px,env(safe-area-inset-left));scrollbar-width:none}
+.wd-lb-slide::-webkit-scrollbar{display:none}
+.wd-lb-slide img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:zoom-in;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.wd-lb-slide.is-z{display:block;padding:0;overflow:auto;overscroll-behavior:contain}
+.wd-lb-slide.is-z img{max-width:none;max-height:none;width:240%;cursor:grab}
+.wd-lb-slide.is-drag img{cursor:grabbing}
+.wd-lb-slide .wd-blank{width:min(70%,420px);color:var(--grey)}
+.wd-lb-cap{margin:0;flex:1 1 220px;font-family:var(--voice);font-style:italic;font-size:17px;line-height:1.4;min-height:1.4em;color:var(--ink)}
+.wd-lb-nav{display:flex;gap:4px}
+.wd-lb-nav button{font-size:20px;letter-spacing:0}
+
+@media(prefers-reduced-motion:reduce){
+  .wd-mat{transition:none}
+  .wd-work:hover .wd-mat{transform:none}
+}

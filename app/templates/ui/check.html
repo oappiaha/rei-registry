@@ -1,0 +1,13 @@
+
+{% set retry = {'/invite/vip': (retry_url|default('/invite/vip'), 'send the invitation again'), '/invite': (retry_url|default('/invite'), 'send the invitation again'), '/join': ('/join', 'send another link')}.get(request.url.path, ('/login?signin=1', 'request another link')) %}
+{% if claim_card %}{% set retry = ('/login?card=' ~ claim_card, 'request another link') %}{% endif %}
+<div class="entry-card entry-door entry-check" data-entry-check>
+<img class="wreath" src="/static/rei-logo.webp" alt="" width="549" height="514">
+<h1 class="q">check your inbox.</h1>
+<p class="sent-to" id="sent-to" hidden><span class="sent-email"></span></p>
+{% if local %}<p class="small">Preview only · no email sent.</p>{% endif %}
+<p class="inbox-action">{% if claim_card %}Tap <strong>Sign in</strong> in your email to return to your Rei.{% elif request.url.path in ['/invite', '/invite/vip'] %}Open the email and tap <strong>Confirm your invitation</strong> to enter The Garden.{% elif request.url.path == '/join' %}Open the email and tap <strong>Confirm your email</strong> to continue.{% else %}Open the email and tap <strong>Sign in</strong> to continue.{% endif %}</p>
+<p class="small recovery">Can’t find it? Check spam.</p>
+<p class="links"><a href="{{ retry[0] }}" data-retry>{{ retry[1] }}</a></p>
+</div>
+<script src="/static/entry-garden.js?v=copy-20261031" defer></script>

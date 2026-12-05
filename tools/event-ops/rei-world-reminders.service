@@ -1,0 +1,20 @@
+[Unit]
+Description=rei World invitation reminders (authorized launch November 9, 8 AM New York)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+User=rei-world
+Group=rei-world
+WorkingDirectory=/opt/rei-world/current
+EnvironmentFile=/opt/rei-world/current/.env
+ExecCondition=/usr/bin/python3 -c "import time,sys; sys.exit(0 if 1794229200 <= time.time() < 1794610800 else 1)"
+ExecStart=/opt/rei-world/current/.venv/bin/python -m scripts.invitation_reminders --event the-garden-aw26 --day-hour 10 --audience all --send --live --limit 20
+TimeoutStartSec=240
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+Environment=PYTHONDONTWRITEBYTECODE=1
+MemoryMax=192M
+CPUQuota=25%

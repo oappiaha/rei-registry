@@ -1,0 +1,146 @@
+<link rel="stylesheet" href="/static/atlas-preference.css?v=1">
+
+{% macro dot(hex) %}<svg class="dot" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5" fill="{{ hex }}"/></svg>{% endmacro %}
+{# Paid-order placeholder people carry the name "your rei" until they tell us theirs. #}
+{% set greet = (person.name or '')|trim if person.name and person.name|trim != 'your rei' else '' %}
+<div class="head"><h1 class="t">{% if greet %}hi, <span class="you-name">{{ greet }}</span>.{% else %}hi.{% endif %}</h1></div>
+{% if admin_access %}<p><a href="/admin">admin · guest list</a></p>{% endif %}
+{% set ready_orders = orders|selectattr('ready')|list %}
+{% set other_orders = orders|rejectattr('ready')|list %}
+{% set joined = events|map(attribute='slug')|list %}
+<div class="you-grid">
+<div class="you-main">
+{% if pending_designs %}<section class="purchased" aria-labelledby="purchased-h">
+<h2 class="lbl" id="purchased-h">Purchased · ready to claim</h2>
+<ul class="pending-designs">{% for pending in pending_designs %}<li>
+<img src="{{ pending.color.photo_path }}" alt="{{ pending.color.public_name }}">
+<p class="r1">{{ pending.color.public_name }}{% if pending.quantity > 1 %}<span class="pending-quantity">Quantity {{ pending.quantity }}</span>{% endif %}</p>
+</li>{% endfor %}</ul>
+<p class="small">Tap the card attached to your bag with your phone.</p>
+<a class="button" href="/claim-card">Claim your Rei</a>
+</section>{% endif %}
+{% if ready_orders or singles %}<section class="waiting" aria-labelledby="waiting-h">
+<h2 class="lbl" id="waiting-h">ready for you</h2>
+
+{% for summary in ready_orders %}{% set online = summary.order %}<article class="order-card" aria-labelledby="order-{{ online.id }}">
+<div class="order-summary">
+<h3 class="order-title" id="order-{{ online.id }}">order {{ online.order_id }} · {{ summary['items'] }} {{ 'item' if summary['items'] == 1 else 'items' }}</h3>
+
+
+{% if summary.ready_rows %}<ul class="thumbs ready-grid">{% for _, unit, _ in summary.ready_rows %}<li class="ready-unit">
+<a class="ready-image" href="/{{ unit.chip_id }}" tabindex="-1" aria-hidden="true"><img src="{{ unit.colorway.photo_path }}" alt=""></a>
+<p class="r1"><a href="/{{ unit.chip_id }}">{{ rei_name(unit) }}</a></p>
+{% if pooled_checkout %}
+{% if person.email_proven_at %}<form method="post" action="/claim-card/{{ unit.chip_id }}" data-entry-form><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button wide sm" type="submit" data-busy="Claiming…">Claim your Rei</button></form>
+{% else %}<a class="button secondary sm" href="/login?card={{ unit.chip_id }}">Sign in to claim</a>{% endif %}
+{% endif %}
+</li>{% endfor %}</ul>{% endif %}
+</div>
+{% if not pooled_checkout %}{% if person.email_proven_at %}<form class="claim-all" method="post" action="/orders/{{ online.id }}/claim"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button wide" type="submit">claim all{% if summary.ready > 1 %} {{ summary.ready }}{% endif %}</button></form>
+
+{% else %}<a class="button wide claim-all" href="/login">confirm your email to continue</a>{% endif %}
+{% endif %}
+{% set pending = summary['items'] - summary.ready - summary.yours - (summary.pending_visible|default(0) if pooled_checkout else 0) %}
+{% if pending > 0 %}<p class="order-pending">{% if pooled_checkout %}{% for state, count in summary.status.items() %}{% set remaining = count - (summary.pending_visible|default(0) if state == 'awaiting_packing' else 0) %}{% if remaining > 0 %}<span class="order-status">{{ remaining }} {{ {'awaiting_packing': 'awaiting packing', 'held': 'on hold', 'hold': 'on hold', 'refunded': 'refunded', 'cancelled': 'cancelled'}.get(state, state|replace('_', ' ')) }}</span>{% endif %}{% endfor %}{% else %}{{ pending }} {{ 'item is' if pending == 1 else 'items are' }} still being prepared. we'll email when ready.{% endif %}</p>{% endif %}
+{% if summary.ready_rows and not pooled_checkout %}<details class="one-by-one"><summary>individual Rei's<span class="sr"> · {{ summary.ready_rows|length }} {{ 'Rei' if summary.ready_rows|length == 1 else "Rei's" }}</span></summary>
+<div class="rows">{% for purchase, unit, _ in summary.ready_rows %}<article class="row">
+<div class="body"><p class="r1"><a href="/{{ unit.chip_id }}">{{ rei_name(unit) }}</a></p>
+<p class="r2">{{ 'paid · verification pending' if purchase.reconciliation_required else 'ready to claim' }}</p></div>
+{% if person.email_proven_at %}<form method="post" action="/purchases/{{ purchase.id }}/claim"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button secondary sm" type="submit">claim this Rei</button></form>{% endif %}
+</article>{% endfor %}</div>
+</details>{% endif %}
+</article>{% endfor %}
+{% for purchase, unit, _ in singles %}<article class="order-card single">
+<div class="order-summary"><div class="single-rei"><img src="{{ unit.colorway.photo_path }}" alt="">
+<div class="body"><h3 class="order-title"><a href="/{{ unit.chip_id }}">{{ rei_name(unit) }}</a></h3>
+{% if not pooled_checkout %}<p class="order-counts">{{ 'paid · verification pending' if purchase.reconciliation_required else 'ready to claim' }}</p>{% endif %}</div></div>
+</div>
+{% if person.email_proven_at %}<form class="claim-all" method="post" action="{% if pooled_checkout %}/claim-card/{{ unit.chip_id }}{% else %}/purchases/{{ purchase.id }}/claim{% endif %}" data-entry-form><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button wide" type="submit" data-busy="Claiming…">{{ 'Claim your Rei' if pooled_checkout else 'claim this Rei' }}</button></form>
+{% else %}<a class="button wide claim-all" href="/login{% if pooled_checkout %}?card={{ unit.chip_id }}{% endif %}">confirm your email to continue</a>{% endif %}
+</article>{% endfor %}
+</section>{% endif %}
+<section aria-labelledby="reis-h">
+<h2 class="lbl" id="reis-h">your Rei's{% if owned %} · {{ owned|length }}{% endif %}</h2>
+{% if owned %}<ul class="rows owned-list">{% for purchase, unit, ownership in owned %}<li class="row">
+<a class="bag-image" href="/{{ unit.chip_id }}" aria-label="{{ rei_name(unit) }}"><img src="{{ unit.colorway.photo_path }}" alt=""></a>
+<div class="body"><p class="r1"><a href="/{{ unit.chip_id }}">{{ rei_name(unit) }}</a></p></div>
+</li>{% endfor %}</ul>
+{% else %}<p class="empty">Your Rei will appear here.</p>{% endif %}
+</section>
+{% set remaining_orders = namespace(rows=[]) %}
+{% for summary in other_orders %}{% if summary.status and (not pooled_checkout or summary.status.values()|sum > summary.pending_visible|default(0)) %}{% set remaining_orders.rows = remaining_orders.rows + [summary] %}{% endif %}{% endfor %}
+{% set on_way = remaining_orders.rows %}
+{% macro order_row(summary) %}<li class="row order-slot{% if summary.status %} pending{% endif %}">
+<div class="body"><p class="r1">order {{ summary.order.order_id }} · {{ summary['items'] }} {{ 'item' if summary['items'] == 1 else 'items' }}</p>
+<p class="r2">{% if pooled_checkout %}{% for state, count in summary.status.items() %}{% set remaining = count - (summary.pending_visible|default(0) if state == 'awaiting_packing' else 0) %}{% if remaining > 0 %}<span class="order-status">{{ remaining }} {{ {'awaiting_packing': 'awaiting packing', 'held': 'on hold', 'hold': 'on hold', 'refunded': 'refunded', 'cancelled': 'cancelled'}.get(state, state|replace('_', ' ')) }}</span>{% endif %}{% endfor %}{% else %}{{ summary.counts|join(' · ') }} · {% endif %}ordered {{ summary.order.created_at.strftime('%b %d, %Y') }}</p>
+{% if summary.status and not pooled_checkout %}<p class="r3">we'll email when ready to claim.</p>{% endif %}</div>
+</li>{% endmacro %}
+{% if on_way %}<section aria-labelledby="orders-h">
+<h2 class="lbl" id="orders-h">{{ 'your orders' if pooled_checkout else 'on the way' }}</h2>
+<ul class="rows">{% for summary in on_way %}{{ order_row(summary) }}{% endfor %}</ul>
+</section>{% endif %}
+
+<section aria-labelledby="pulls-h">
+<h2 class="lbl" id="pulls-h">your pulls</h2>
+<div class="rows">
+{% for pull, event, color in saved %}<article class="row saved-pull">
+<img src="{{ color.photo_path }}" alt="">
+<div class="body"><p class="r1"><a href="/garden/{{ event.slug }}">{{ color.public_name }}</a></p>
+<p class="r2">{{ event.name.split(' · ')[0] }}</p></div>
+{{ dot(color.hex) }}
+<form action="/garden/{{ event.slug }}/pulls/{{ color.slug }}" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="selected" value="no"><input type="hidden" name="return_to" value="you"><button class="pull on inline" type="submit" aria-pressed="true" aria-label="remove {{ color.style.name }} {{ color.name }} pull"><span aria-hidden="true">✦</span><span class="sr">remove {{ color.style.name }} {{ color.name }} pull</span></button></form>
+</article>{% else %}<p class="empty"><a href="/garden">explore the garden</a></p>{% endfor %}
+</div>
+</section>
+</div>
+<div class="you-side">
+{% macro event_card(event, closed, tonight, past) %}<section class="night" aria-label="{{ event.name }}">
+<div class="evt{% if tonight %} open{% endif %}{% if closed or past %} closed{% endif %}">
+<p class="e1"><a href="/garden/{{ event.slug }}">{{ event.name }}</a></p>
+<p class="e2">{{ nights[event.id].split(' · ')[0] }} · {% include 'ui/event-location.html' %}{% if past %} · you were in{% endif %}</p>
+{% if closed or past or tonight %}<p class="e3">{% if closed %}your pulls stay here.{% elif past %}this night has passed.{% else %}the room is open.{% endif %}</p>{% endif %}
+{% if not closed and not past %}<p class="evt-links">{% if tonight %}<a class="evt-link" href="/garden/{{ event.slug }}">i'm in the room</a>{% else %}<a class="evt-link" href="/calendar/{{ event.slug }}.ics">add to calendar</a>{% endif %}<a class="evt-link" href="/invitation/{{ event.slug }}">invitation</a></p>{% endif %}
+</div>
+</section>{% endmacro %}
+{% set earlier = namespace(events=[]) %}
+{% for event in events|sort(attribute='starts_at') %}{% set closed = event.state == 'closed' %}{% set tonight = event.state == 'open' %}{% set past = not closed and not tonight and ui_now is defined and event.starts_at <= ui_now %}
+{% if closed or past %}{% set earlier.events = earlier.events + [event] %}{% else %}{{ event_card(event, closed, tonight, past) }}{% endif %}
+{% endfor %}
+{% if earlier.events %}<details class="earlier-nights"><summary>Past nights · {{ earlier.events|length }}</summary>{% for event in earlier.events %}{{ event_card(event, event.state == 'closed', false, event.state != 'closed') }}{% endfor %}</details>{% endif %}
+{% if viewer and viewer.night and viewer.night.slug not in joined %}<section class="night" aria-label="{{ viewer.night.name }}">
+<div class="evt">
+<p class="e1"><a href="/garden/{{ viewer.night.slug }}">{{ viewer.night.name }}</a></p>
+<p class="e2">{{ viewer.night.date }}</p>
+
+<div class="evt-actions"><a class="button secondary sm" href="/garden/{{ viewer.night.slug }}">see the night</a></div>
+</div>
+</section>{% endif %}
+<section class="preferences" aria-labelledby="prefs-h">
+<h2 class="lbl" id="prefs-h">preferences</h2>
+<form class="account-preferences pref" action="/consent" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="pref-head"><h3 class="pref-name">email</h3><span class="pref-state" id="email-state">{{ 'on' if person.room_emails else 'off' }}</span></div>
+<label class="choice"><input type="checkbox" name="room_emails" value="yes" aria-describedby="email-state" {% if person.room_emails %}checked{% endif %}>{{ consent_text }}</label>
+<button class="button secondary sm" type="submit">save</button></form>
+<form class="pref atlas-preference" id="atlas-preference" action="/you/profile" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="pref-head"><h3 class="pref-name">your details</h3><span class="pref-state">{{ ('city saved' if person.city else 'choose a city') if person.atlas_visible and not atlas_location else ('on' if person.atlas_visible else 'off') }}</span></div>
+<label for="profile-name">name</label>
+<input class="field" id="profile-name" name="name" autocomplete="given-name" maxlength="100" value="{{ greet }}">
+<label for="atlas-city">city / borough</label>
+{% include 'ui/city-field.html' %}
+<label class="choice"><input type="checkbox" name="visible" value="yes"{% if person.atlas_visible %} checked{% endif %}>show on Atlas</label>
+<p class="pref-desc">Your claimed Rei's, city only. Hide them anytime.</p>
+{% if person.atlas_visible and person.city and not atlas_location %}<p class="pref-desc">City saved. Not on the map yet.</p>{% endif %}
+<button class="button secondary sm" type="submit">save details</button>
+<a href="/atlas">see Atlas</a>
+</form>
+<div class="pref soon">
+<div class="pref-head"><h3 class="pref-name">text rei</h3><span class="pref-state">soon</span></div>
+<p class="pref-desc">imessage only</p></div>
+</section>
+
+<div class="account-actions"><form action="/logout" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<button class="button secondary sm" type="submit">sign out</button></form></div>
+</div>
+</div>

@@ -1,0 +1,22 @@
+<h1 class="q">It’s yours.</h1>
+<figure class="claim-bag">
+<img src="{{ unit.colorway.photo_path }}" alt="{{ unit.colorway.public_name }}">
+<figcaption>{{ unit.colorway.public_name }} · № {{ unit.edition }}</figcaption>
+</figure>
+{% if profile_saved %}<p class="note" role="status">Details saved.</p>{% endif %}
+<form class="claim-profile" action="/you/profile" method="post" data-entry-form>
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="return_card" value="{{ unit.chip_id }}">
+<h2 class="lbl">A little about you · optional</h2>
+<div class="claim-profile-fields">
+<div><label for="profile-name">Name</label>
+<input id="profile-name" name="name" autocomplete="given-name" maxlength="100" value="{{ (person.name or '')|trim if person.name and person.name|trim != 'your rei' else '' }}"></div>
+<div><label for="atlas-city">City / borough</label>
+{% include 'ui/city-field.html' %}</div>
+</div>
+<label class="choice"><input type="checkbox" name="visible" value="yes"{% if person.atlas_visible %} checked{% endif %}>Show my Rei on Atlas</label>
+<p class="small">City only. Change it anytime.</p>
+{% if person.atlas_visible and person.city and not atlas_location %}<p class="small">City saved. Not on the map yet.</p>{% endif %}
+<button class="button secondary wide" type="submit" data-busy="Saving…">Save details</button>
+</form>
+<p class="links claim-exits"><a href="/you">Your Rei’s</a><a href="/atlas">Atlas</a></p>

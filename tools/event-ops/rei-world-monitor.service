@@ -1,0 +1,19 @@
+[Unit]
+Description=rei World readiness monitor and bounded outage notification
+After=network-online.target
+[Service]
+Type=oneshot
+User=rei-world
+Group=rei-world
+WorkingDirectory=/opt/rei-world/current
+EnvironmentFile=/opt/rei-world/current/.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/rei-world/current/.venv/bin/python /opt/rei-world/runtime/readiness-check.py --notify
+TimeoutStartSec=60
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/rei-world/runtime
+MemoryMax=160M
+CPUQuota=20%

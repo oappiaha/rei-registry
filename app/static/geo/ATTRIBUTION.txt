@@ -1,0 +1,40 @@
+land-110m.json — world land polygons at 1:110m scale.
+
+Source: Natural Earth (https://www.naturalearthdata.com/), public domain,
+via world-atlas 2.0.2 `land-110m.json` (https://github.com/topojson/world-atlas),
+pre-decoded from TopoJSON to plain [longitude, latitude] polygon rings at 2-decimal precision.
+Copied unchanged from the repository's existing demo/assets/geo/land-110m.json.
+
+"Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."
+
+nyc-region.json — regional land, borough shorelines and neighborhood labels.
+Generated 2026-11-17; longitude/latitude, WGS84. Shoreline simplification approximately
+7m; source geometry is not intended for navigation, property boundaries or addresses.
+
+NYC Department of City Planning, BYTES of the BIG APPLE:
+Borough Boundaries (26D, November 2026), clipped to shoreline and water included.
+https://www.nyc.gov/content/planning/pages/resources/datasets/borough-boundaries
+https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/arcgis/rest/services/NYC_Borough_Boundary/FeatureServer/0
+https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/arcgis/rest/services/NYC_Borough_Boundary_Water_Included/FeatureServer/0
+2020 Neighborhood Tabulation Areas (residential NTA representative-point labels):
+https://data.cityofnewyork.us/City-Government/2020-Neighborhood-Tabulation-Areas-NTAs-/9nt8-h7nd
+NTA names are approximate statistical neighborhood groupings, not definitive boundaries.
+DCP provides these data for informational purposes, without warranty of completeness,
+accuracy or fitness. See the official dataset's Access & Use Information.
+
+Surrounding regional coast: Natural Earth 1:10m land (public domain).
+https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/
+https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_land.geojson
+Build: tools/build-atlas-nyc.py. No live tile requests or geolocation.
+
+New Jersey coast: NJ Office of Information Technology / Office of GIS municipal
+boundaries, clipped to the detailed NJDEP coastline; state boundary used as mask.
+https://maps.nj.gov/arcgis/rest/services/Framework/Government_Boundaries/MapServer/8
+https://maps.nj.gov/arcgis/rest/services/Framework/Government_Boundaries/MapServer/0
+
+Worldwide city names and city-centre coordinates: GeoNames cities500,
+https://download.geonames.org/export/dump/ — Creative Commons Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+Adapted into a local search index and population-filtered map label layer.
+Source snapshot and hashes: app/data/cities.sources.json in the source repository.
+GeoNames data has no warranty of completeness or accuracy.

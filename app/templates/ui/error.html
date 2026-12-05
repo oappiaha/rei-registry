@@ -1,0 +1,13 @@
+
+{% set path = request.url.path %}
+{% if back is defined %}{% set retry = back %}
+{% elif path == '/invite' %}{% set retry = ('/invite', 'back to the invitation') %}
+{% elif path == '/session' %}{% set retry = ('/invite', 'request an invitation') %}
+{% elif path == '/join' %}{% set retry = ('/join', 'try again') %}
+{% elif path.startswith(('/claim', '/orders/', '/purchases/')) %}{% set retry = ('/you', 'back to you') %}
+{% elif path.startswith('/buy/') %}{% set retry = (path, 'back to this Rei') %}
+{% else %}{% set retry = ('/login', 'request a new link') %}{% endif %}
+<div class="entry-card entry-door entry-state">
+<img class="wreath" src="/static/rei-logo.webp" alt="" width="549" height="514">
+<h1 class="q">{{ heading|default('one more try.') }}</h1><p class="center" role="alert">{{ message }}</p><p class="links"><a href="{{ retry[0] }}">{{ retry[1] }}</a>{% if path == "/session" %}</p><p class="links"><a href="/join">create an account</a></p><p class="links"><a href="/login">already joined? sign in</a>{% endif %}</p>
+</div>

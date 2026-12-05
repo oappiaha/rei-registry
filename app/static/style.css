@@ -1,0 +1,259 @@
+/* rei registry — walkthrough-faithful responsive UI.
+   White field, ink, annotation grey, hairlines, no shadows, no radius. Oswald for labels/headings,
+   Newsreader italic for the voice. Colour enters only through photographs and colorway bands. */
+@font-face{font-family:Newsreader;src:url('/static/Newsreader-italic-variable.woff2');font-style:italic;font-weight:100 900;font-display:swap}
+@font-face{font-family:Oswald;src:url('/static/Oswald-variable.woff2');font-weight:200 700;font-display:swap}
+
+:root{
+  /* grey darkened from the prototype's #8a8a8a so 10–12px labels pass 4.5:1 on white */
+  --ink:#0a0a0a;--grey:#666;--muted:#3c3c3c;--line:#e6e6e6;--soft:#f6f6f6;
+  --gutter:clamp(16px,5vw,40px);--max:1280px;--track:.14em;
+  --label:Oswald,'Helvetica Neue',Arial,sans-serif;--voice:Newsreader,Georgia,serif;
+  --nav-h:60px;
+}
+*{box-sizing:border-box}
+html{color:var(--ink);background:#fff;-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.55 Georgia,serif;background:#fff;color:var(--ink);min-height:100vh}
+img{max-width:100%}
+a{color:inherit;text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+[hidden]{display:none!important}
+ul{list-style:none;margin:0;padding:0}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* ---------- type roles ---------- */
+.label,.lbl,dt,.button,label,.registry-nav,.wordmark,.head .t,.r1,.e1,.order-title,.rei-card h2,details summary{font-family:var(--label)}
+.label,.lbl{display:block;font-size:11px;letter-spacing:var(--track);text-transform:uppercase;color:var(--grey);font-weight:400;margin:22px 0 8px}
+.small{font-size:13px;line-height:1.55;color:var(--grey)}
+.voice,.q,.voice-line{font-family:var(--voice);font-style:italic;font-weight:400}
+h1{font-family:var(--label);font-weight:500;font-size:18px;line-height:1.3;margin:0}
+h1.q{font-size:clamp(21px,2.4vw,27px);line-height:1.25;text-align:center;max-width:22ch;margin:20px auto 22px}
+h2,h3{font-size:16px;font-weight:500;margin:0}
+p{margin:12px 0}
+.center{text-align:center}
+.lead{margin:0 0 16px}
+.voice-line{font-size:16px;line-height:1.35;margin:6px 0 14px}
+.hair{border:0;border-top:1px solid var(--line);margin:22px 0}
+/* text links inside prose get a 44px-tall hit box without moving the line */
+main p a,main .small a{display:inline-block;padding:12px 0;margin:-12px 0}
+
+/* ---------- header / navigation ---------- */
+/* full-width bar: compact brand left, tabs centred on the page, signed-in person + next night right */
+.site-head{width:100%;padding:0 clamp(16px,4.4vw,80px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px;min-height:76px;border-bottom:1px solid var(--line)}
+.brand{justify-self:start;display:inline-flex;align-items:center;gap:12px;min-height:44px;min-width:44px;text-decoration:none}
+.mark{display:block;width:28px;height:28px;object-fit:contain}
+.wordmark{font-size:14px;letter-spacing:.14em;font-weight:600}
+.registry-nav{grid-column:2;align-self:stretch;display:flex;align-items:stretch;gap:clamp(16px,2.7vw,48px);font-size:13px;letter-spacing:.16em;text-transform:lowercase}
+.registry-nav a,.nav-soon{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 2px;color:var(--grey);font-weight:300;text-decoration:none;border-bottom:1.5px solid transparent}
+.registry-nav a:hover{color:var(--ink)}
+.registry-nav a[aria-current=page]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+/* atlas has no page yet: plain text, never a link, with a visible "soon" */
+.nav-soon{position:relative;cursor:pointer}
+.nav-soon .soon{position:absolute;left:100%;top:50%;transform:translate(3px,-125%);font-size:8.5px;letter-spacing:.12em;line-height:1}
+.viewer{grid-column:3;justify-self:end;display:flex;align-items:center;gap:22px;min-width:0;max-width:100%}
+.who{margin:0;min-width:0;max-width:30ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--label);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:300;color:var(--grey)}
+.night-chip{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);font-family:var(--label);font-size:12px;letter-spacing:.12em;text-transform:lowercase;white-space:nowrap;text-decoration:none}
+.night-chip:hover{background:var(--ink);color:#fff;text-decoration:none}
+
+/* ---------- shells ---------- */
+main{width:100%;max-width:var(--max);margin:0 auto;padding:20px var(--gutter) 64px;overflow-wrap:anywhere}
+main.form-shell{max-width:460px;padding-top:28px}
+main.wide-form-shell{max-width:560px;padding-top:24px}
+main.account-shell{max-width:var(--max)}
+main.product-shell{max-width:520px}
+
+/* head row: title left, annotation right (walkthrough .head) */
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;padding:6px 0 0}
+.head .t{font-size:18px;font-weight:500;text-transform:lowercase}
+.head .lbl{margin:0}
+.lbl.meta{margin:6px 0 2px}
+
+/* ---------- forms ---------- */
+form{margin:16px 0;text-align:left}
+label{display:block;font-size:11px;letter-spacing:var(--track);text-transform:uppercase;color:var(--grey);margin:18px 0 2px}
+input:not([type=hidden]):not([type=checkbox]){display:block;width:100%;min-height:44px;padding:8px 2px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:16px Georgia,serif}
+.choice{display:flex;align-items:center;gap:12px;font-family:Georgia,serif;font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink);line-height:1.5;min-height:44px;padding:6px 0;margin:12px 0 4px;cursor:pointer}
+.choice input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ink)}
+.button{display:inline-flex;justify-content:center;align-items:center;min-height:48px;padding:12px 20px;border:1px solid var(--ink);border-radius:0;background:var(--ink);color:#fff;font-family:var(--label);font-size:12px;letter-spacing:.16em;line-height:1.4;text-align:center;text-decoration:none;cursor:pointer;max-width:100%;white-space:normal}
+.button:hover{text-decoration:underline;text-underline-offset:4px}
+.button.secondary{background:#fff;color:var(--ink)}
+.button.sm{min-height:44px;padding:9px 16px;font-size:11px}
+.button.wide{display:flex;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.form-shell form .button{margin-top:22px}
+.form-shell>.small,.form-shell>p{text-align:center}
+.links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 12px;text-align:center;font-size:14px;margin:18px 0 0}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0;margin:0}
+.note{font-size:12.5px;line-height:1.5;color:var(--grey);text-align:center;margin:10px 0 0}
+.notice{border:1px solid var(--line);padding:12px 14px;text-align:center}
+
+/* invitation: question left, fields right on wide screens */
+.split-form .button{margin-top:18px}
+.split-form .links{margin-top:14px}
+
+/* ---------- garden ---------- */
+.garden-rail .evt{margin:12px 0 4px}
+.garden-rail .evt form{margin:0}
+.garden-rail .evt .e3{margin:10px 0 0}
+.rail-pulls{display:none}
+.rail-list li{border-bottom:1px solid var(--line)}
+.rail-list a{display:flex;align-items:center;min-height:44px;font-family:var(--label);font-size:12px;letter-spacing:.06em;text-decoration:none}
+.collection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 8px}
+.collection>.empty{grid-column:1/-1}
+.coming-soon{grid-column:1/-1;border:1px solid var(--line);padding:40px 16px;text-align:center}
+.coming-soon .lbl{margin:0 0 6px;color:var(--ink)}
+.coming-soon .small{margin:0}
+.rei-card{position:relative;min-width:0;border:1px solid var(--line);padding:14px 10px 14px;text-align:center;transition:border-color .15s}
+.rei-card.pulled{border-color:var(--ink)}
+.rei-link{display:block;text-decoration:none;min-height:44px}
+.rei-card img{display:block;width:86%;aspect-ratio:1/1;object-fit:contain;margin:8px auto 0}
+.rei-card h2{font-size:12px;letter-spacing:.06em;font-weight:400;color:var(--muted);text-transform:lowercase;margin:10px 0 0;line-height:1.45}
+.rei-card .count{margin:4px 0 0;font-size:10.5px}
+.rei-card form{margin:0}
+.garden-shell .collection:empty{display:none}
+/* round ✦ pull marker: 28px ring inside a 44px target, always above the card link */
+.pull{position:absolute;top:2px;right:2px;z-index:1;width:44px;height:44px;margin:0;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);font:inherit}
+.pull::before{content:"";position:absolute;width:28px;height:28px;border-radius:50%;border:1px solid var(--ink);background:#fff;transition:background .15s}
+.pull span[aria-hidden]{position:relative;font-size:13px;line-height:1}
+.pull.on::before{background:var(--ink)}
+.pull.on span{color:#fff}
+.pull:hover::before{border-width:2px}
+.pull:focus-visible{outline-offset:-2px}
+.pull:disabled{cursor:not-allowed;color:var(--grey)}
+.pull:disabled::before{border-color:var(--grey);border-style:dashed}
+.pull.inline{position:relative;top:auto;right:auto;flex:none;margin-left:auto}
+
+/* ---------- you ---------- */
+.you-grid section{margin:0}
+.order-card{border:1px solid var(--ink);padding:16px;margin:0 0 16px}
+.order-title{font-size:13px;letter-spacing:.1em;font-weight:500;text-transform:uppercase;line-height:1.45}
+.order-title a{text-decoration:none}
+.order-counts{font-size:14px;color:var(--muted);margin:4px 0 0}
+.order-date{font-size:12.5px;color:var(--grey);margin:2px 0 0}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.thumbs li{width:48px;height:48px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.thumbs img{width:40px;height:40px;object-fit:contain}
+.thumbs .more{font-family:var(--label);font-size:12px;letter-spacing:.06em;color:var(--grey)}
+.order-card .voice-line{margin:14px 0 0}
+.claim-all{margin:16px 0 0}
+.one-by-one{margin:18px 0 0;border-top:1px solid var(--line)}
+.one-by-one summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:11px;letter-spacing:var(--track);text-transform:uppercase;color:var(--muted);cursor:pointer;list-style:none}
+.one-by-one summary::-webkit-details-marker{display:none}
+.one-by-one summary::after{content:"+";font-size:16px;line-height:1;color:var(--ink)}
+.one-by-one[open] summary::after{content:"−"}
+.one-by-one .rows{border-top:1px solid var(--line)}
+.one-by-one .row:last-child{border-bottom:0;padding-bottom:0}
+.single-rei{display:flex;align-items:center;gap:14px}
+.single-rei img{width:64px;height:64px;object-fit:contain;flex:none}
+.single-rei .body{min-width:0}
+
+/* rows: 44px photo, Oswald line, grey line */
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:60px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.row img{width:44px;height:44px;object-fit:contain;flex:none}
+.row .body{min-width:0;flex:1 1 150px}
+.row p{margin:0}
+.row .r1{font-size:12px;letter-spacing:.08em;line-height:1.45;text-transform:uppercase}
+.row .r1 a{text-decoration:none;display:inline-block;padding:12px 0;margin:-12px 0}
+.row .r1 a:hover{text-decoration:underline}
+.row .r2{color:var(--grey);font-size:13px;line-height:1.45;margin-top:2px}
+.row form{margin:0 0 0 auto;flex:none}
+.rows{border-top:1px solid var(--line)}
+.owned-list .row{min-height:56px;padding:6px 0}
+.owned-list .row img{width:40px;height:40px}
+.evt{border:1px solid var(--line);padding:14px 16px;margin:0 0 8px}
+.evt.open{border-color:var(--ink)}
+.evt p{margin:0}
+.evt .e1{font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.evt .e1 a{text-decoration:none;display:inline-block;padding:12px 0;margin:-12px 0}
+.evt .e2{font-size:13px;color:var(--muted);margin-top:4px}
+.evt .e3{font-size:13px;color:var(--grey);margin-top:4px}
+.account-preferences{margin:8px 0 0}
+.account-preferences .button{margin-top:4px}
+.account-actions{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.account-actions form{margin:0}
+.empty{font-size:13.5px;color:var(--grey);margin:10px 0}
+
+/* ---------- record / product ---------- */
+.sample{margin:4px 0 12px}
+.product{display:block;width:66%;max-width:300px;aspect-ratio:1/1;object-fit:contain;margin:6px auto}
+.record-body h1{text-align:center;margin:0 0 12px}
+dl{margin:8px 0 0;border-top:1px solid var(--line)}
+dl div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+dt{font-size:11px;letter-spacing:.12em;color:var(--grey);flex:none}
+dd{margin:0;text-align:right;min-width:0}
+.band{display:block;width:100%;height:8px;margin:18px 0 6px}
+.record-actions{display:flex;flex-direction:column;gap:10px;margin:20px 0 0}
+.record-actions .button{width:100%}
+
+/* ---------- responsive ---------- */
+@media(max-width:699px){
+  .site-head{display:flex;justify-content:center;gap:12px;min-height:56px;padding:6px var(--gutter)}
+  .site-head.with-viewer{justify-content:space-between}
+  .wordmark,.who{display:none}
+  .mark{width:40px;height:40px}
+  .night-chip{padding:0 12px;font-size:11px}
+  main{padding:16px var(--gutter) 48px}
+  main.has-nav{padding-bottom:calc(var(--nav-h) + 40px + env(safe-area-inset-bottom))}
+  /* bottom tab bar: the garden · atlas · you, three equal places; atlas stays a non-link placeholder */
+  .registry-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;gap:0;min-height:var(--nav-h);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#fff;border-top:1px solid var(--line);font-size:12px;letter-spacing:var(--track)}
+  .registry-nav a,.nav-soon{flex:1 1 0;min-width:0;min-height:var(--nav-h);padding:0 8px;font-weight:400;border-bottom:0;border-top:2px solid transparent}
+  .registry-nav a[aria-current=page]{font-weight:600;border-top-color:var(--ink)}
+  .nav-soon .soon{position:static;transform:none;margin-left:4px}
+  .collection{gap:8px}
+  .rei-card{padding:12px 6px 12px}
+}
+@media(max-width:359px){
+  .rei-card h2{font-size:11px;letter-spacing:.04em}
+  .order-card{padding:14px 12px}
+}
+@media(min-width:700px) and (max-width:959px){
+  .wordmark,.who{display:none}
+}
+@media(min-width:700px){
+  .collection{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .owned-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;border-top:0}
+  .owned-list .row{border-top:0}
+  .owned-list .row:nth-child(-n+2){border-top:1px solid var(--line)}
+}
+@media(min-width:900px){
+  main.wide-form-shell:has(.split){max-width:960px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;min-height:min(60vh,520px)}
+  .split-intro h1.q{font-size:30px;margin-top:0}
+  .you-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;align-items:start;margin-top:8px}
+  .you-side{position:sticky;top:24px}
+  main.record-shell{max-width:980px}
+  .record{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:12px}
+  .record-body h1{text-align:left;font-size:22px}
+  .record-body .voice-line,.record-body .small{text-align:left}
+  .product{width:86%;max-width:400px}
+}
+@media(min-width:1024px){
+  .head .t{font-size:26px}
+  .garden-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
+  .garden-rail{position:sticky;top:24px;padding-top:16px}
+  .garden-rail .evt{margin-top:0}
+  .rail-pulls{display:block}
+  .collection{gap:14px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Review 2026-10-21: quieter branding, centered mobile mark, wider desktop content. */
+@font-face{font-family:ReiCaslon;src:url('/static/ACaslonPro-Regular.otf') format('opentype');font-style:normal;font-weight:400;font-display:swap}
+.wordmark{font-family:ReiCaslon,Georgia,serif;font-size:18px;font-weight:400;letter-spacing:.02em}
+.registry-nav a{font-size:12px}
+@media(max-width:699px){.site-head.with-viewer{justify-content:center}.site-head .viewer{display:none}}
+@media(min-width:900px){main.record-shell{max-width:1440px;padding-left:4vw;padding-right:4vw}.record{gap:48px;align-items:start}.record-body h1{font-size:20px;line-height:1.4}.record .product{max-width:480px}.head .t{font-size:24px}}
+
+.site-head .wordmark{font-family:ReiCaslon,Georgia,serif;font-size:16px;font-weight:400;letter-spacing:0}
+
+/* Review 2026-10-21 (compact): the desktop bar shares the content edges; brand left, tabs right. */
+@media(min-width:700px){
+  .site-head{grid-template-columns:minmax(0,1fr) auto;min-height:64px;padding:0 max(var(--gutter),calc(50% - var(--max)/2 + var(--gutter)))}
+  .site-head .brand{gap:10px}
+  .site-head .wordmark{font-size:16px;line-height:1;transform:translateY(1px)}
+  .registry-nav{grid-column:2;justify-self:end;gap:clamp(20px,2.4vw,36px)}
+  .registry-nav a[aria-current=page]{font-weight:500;border-bottom-width:1px}
+}
+
+.designer-notes{margin:16px 0}.designer-notes p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;font-size:14px}

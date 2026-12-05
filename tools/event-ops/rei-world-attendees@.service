@@ -1,0 +1,21 @@
+[Unit]
+Description=Confirmed AW26 attendee notice (%i)
+After=network-online.target
+[Service]
+Type=oneshot
+User=rei-world
+Group=rei-world
+WorkingDirectory=/opt/rei-world/current
+EnvironmentFile=/opt/rei-world/current/.env
+Environment=PYTHONPATH=/opt/rei-world/current
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/rei-world/current/.venv/bin/python /opt/rei-world/runtime/event_notices.py --stage %i --send --live
+TimeoutStartSec=240
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/rei-world/runtime/attendee-notices
+UMask=0077
+MemoryMax=192M
+CPUQuota=25%

@@ -1,0 +1,302 @@
+/* Rei TV · The Set.
+   The page is the site's own black-and-white room (white ground, ink, hairlines). The ONLY cream on
+   this page is the television cabinet itself (.rtv-set). Other non-neutral colour is object colour
+   that lives inside the set: LIVE red, VFD green, the teletext palette on the glass, and channel
+   colours on tape stickers. Everything is scoped under .rtv; no global rules.
+   Breakpoint: 860px (plain media queries, so the fixed "watch big" overlay is never trapped in a
+   containing block). VT323 and Nanum Pen Script are self-hosted under /static/fonts and fall back to system faces. */
+
+/* Broadcast and handwriting faces: self-hosted latin subsets (OFL, see /static/fonts). local() is a fallback only. */
+@font-face{font-family:"VT323";src:url(/static/fonts/vt323.woff2) format("woff2"),local("VT323"),local("VT323-Regular");font-display:swap}
+@font-face{font-family:"Nanum Pen Script";src:url(/static/fonts/nanum-pen-script.woff2) format("woff2"),local("Nanum Pen Script"),local("NanumPenScript-Regular");font-display:swap}
+
+/* The shared top header lives in /static/storefront-header.css (World, TV and Journal). */
+
+.rtv{
+  --rtv-ink:var(--ink,#0a0a0a);--rtv-mute:var(--grey,#666);--rtv-line:var(--line,#e6e6e6);
+  --rtv-cab-a:#e6e2d9;--rtv-cab-b:#cfcabe;
+  --rtv-glass:#0c0d0c;--rtv-vfd:#7dffb6;--rtv-vfd-bg:#0a120e;--rtv-live:#c7271e;
+  --rtv-key:#3c3c39;
+  --f-bc:"VT323","SF Mono",Menlo,ui-monospace,Consolas,monospace;
+  --f-hand:"Nanum Pen Script","Bradley Hand","Segoe Print",cursive;
+  --f-house:var(--label,Oswald,"Helvetica Neue",Arial,sans-serif);
+  --f-rei:var(--voice,Newsreader,Georgia,serif);
+  --rtv-fit:contain;
+  max-width:var(--max,1280px);
+  padding-top:clamp(10px,2.4vw,32px);
+  color:var(--rtv-ink);
+}
+/* the site's tab bar is fixed to the bottom at every width: keep the last row clear of it */
+.rtv.has-nav{padding-bottom:calc(var(--nav-h,60px) + 40px + env(safe-area-inset-bottom))}
+.rtv *,.rtv *::before,.rtv *::after{box-sizing:border-box}
+/* zero-specificity reset so each control's own font stack (VT323 / Oswald / hand) wins */
+.rtv :where(button){font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rtv button:focus-visible,.rtv a:focus-visible{outline:2px solid var(--rtv-ink);outline-offset:3px}
+.rtv-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.rtv-nojs{font-style:italic;color:var(--rtv-mute)}
+
+/* private preview banner (black and white, same voice as the story preview line) */
+.rtv-preview{margin:0 0 6px;padding:10px 0;border-bottom:1px solid var(--rtv-ink);font:400 11px/1.5 var(--f-house);letter-spacing:.14em;text-transform:uppercase;color:var(--rtv-ink)}
+.rtv-preview a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:4px}
+
+/* ---------- page head ---------- */
+.rtv-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:400 11px/1 var(--f-house);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--rtv-ink)}
+.rtv-back:hover{text-decoration:underline;text-underline-offset:5px}
+.rtv-head{display:flex;align-items:baseline;justify-content:center;text-align:center;padding-bottom:clamp(14px,2.4vw,26px);margin-bottom:clamp(16px,3vw,28px);border-bottom:1px solid var(--rtv-line)}
+.rtv-title{font-family:ReiCaslon,Georgia,serif;font-weight:400;font-size:clamp(44px,6.4vw,84px);line-height:.94;letter-spacing:-.01em;margin:0}
+.rtv-voice{font-family:var(--f-rei);font-style:italic;color:var(--rtv-mute);margin:0;font-size:clamp(16px,1.6vw,19px)}
+
+/* ---------- stage layout ---------- */
+.rtv-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.rtv-stage{position:relative;min-width:0}
+@media(min-width:860px){.rtv-grid{grid-template-columns:minmax(0,1fr) 300px;gap:26px}}
+
+/* ---------- the cabinet (the only cream) ---------- */
+.rtv-set{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:20px;
+  background:linear-gradient(160deg,var(--rtv-cab-a),var(--rtv-cab-b));
+  box-shadow:0 2px 0 #fff inset,0 30px 50px -22px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.15)}
+/* palette entry: the cabinet warms from white to cream once, scoped to the cabinet only */
+.rtv-set::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;pointer-events:none;z-index:0;transition:opacity .9s ease .1s}
+.rtv-set.is-arriving::before{opacity:1;transition:none}
+.rtv-set>*{position:relative;z-index:1}
+@media(min-width:860px){
+  .rtv-set{flex-direction:row;gap:16px;padding:22px;border-radius:28px}
+}
+.rtv-glass{position:relative;flex:1;min-width:0;container-type:inline-size}
+.rtv-screen{position:relative;aspect-ratio:4/3;background:var(--rtv-glass);overflow:hidden;border-radius:18px/22px;isolation:isolate;box-shadow:inset 0 0 0 2px #000;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.rtv-video{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--rtv-fit);background:#000;filter:contrast(1.06) saturate(.94);animation:rtv-drift 46s ease-in-out infinite alternate;transform-origin:50% 50%;pointer-events:none}
+.rtv-video::-webkit-media-controls{display:none!important}
+.rtv-screen.is-paused .rtv-video{filter:contrast(1.1) saturate(.7);animation-play-state:paused}
+.rtv-screen.is-track .rtv-video{filter:contrast(1.1) blur(.5px)}
+@keyframes rtv-drift{from{transform:translate(-.6%,-.4%) scale(1.04)}to{transform:translate(.6%,.4%) scale(1.04)}}
+.rtv-snow{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.rtv-screen.is-snow .rtv-snow{opacity:1;mix-blend-mode:normal}
+.rtv-screen.is-grain .rtv-snow{opacity:.07}
+.rtv-lines{position:absolute;inset:0;pointer-events:none;background:
+  repeating-linear-gradient(rgba(0,0,0,.2) 0 1px,transparent 1px 3px),
+  radial-gradient(120% 95% at 50% 50%,transparent 55%,rgba(0,0,0,.65) 100%),
+  radial-gradient(60% 40% at 28% 18%,rgba(255,255,255,.10),transparent 70%)}
+.rtv-trk{position:absolute;left:0;right:0;height:18%;top:-20%;background:linear-gradient(transparent,rgba(255,255,255,.35) 40%,rgba(255,255,255,.08) 60%,transparent);mix-blend-mode:overlay;display:none;pointer-events:none}
+.rtv-screen.is-track .rtv-trk{display:block;animation:rtv-trk .9s linear infinite}
+@keyframes rtv-trk{to{top:105%}}
+
+/* on-screen display: whatever the broadcast draws */
+.rtv-osd{position:absolute;margin:0;font-family:var(--f-bc);font-size:max(13px,4.4cqw);line-height:1;letter-spacing:.04em;color:#f4f4ee;text-shadow:2px 2px 0 rgba(0,0,0,.7),0 0 6px rgba(140,255,170,.35);pointer-events:none;white-space:nowrap;z-index:2}
+.rtv-osd.tl{top:7%;left:6%}
+.rtv-osd.tr{top:7%;right:6%}
+.rtv-osd.bl{bottom:8%;left:6%;right:34%;white-space:normal}
+.rtv-osd.br{bottom:8%;right:6%}
+button.rtv-osd.snd{font-family:var(--f-bc);color:#f4f4ee;pointer-events:auto;top:calc(7% + 1.5em);left:3%;min-height:44px;min-width:44px;padding:0 3%;border:0;background:none;display:flex;align-items:center;text-transform:uppercase;font-size:max(13px,3.6cqw);text-align:left}
+button.rtv-osd.snd:hover{color:#fff}
+button.rtv-osd.snd:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.rtv-osd.snd[hidden]{display:none}
+
+/* teletext layer */
+.rtv-ttx{position:absolute;inset:0;z-index:3;margin:0;padding:3.2% 4.5% 3%;border:0;border-radius:18px/22px;background:#000;color:#fff;overflow:hidden;text-align:left;font-family:var(--f-bc);line-height:1.06;display:flex;flex-direction:column;cursor:pointer}
+.rtv-ttx[hidden]{display:none}
+.rtv-ttx.is-mix{background:transparent}
+.rtv-ttx.is-mix .ln{background:rgba(0,0,0,.62);align-self:flex-start}
+.rtv-ttx.is-mix .ln.blank,.rtv-ttx.is-mix .fxl{background:none}
+.rtv-ttx:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.rtv-ttx .ln{display:block;white-space:pre;min-height:1.06em}
+.rtv-ttx .ln.dh{font-size:2em;line-height:1}
+.rtv-ttx .fxl{display:flex;margin-top:auto}
+.rtv-ttx .fxl span{flex:1;padding:0 .3em;white-space:pre;overflow:hidden;text-overflow:clip;text-transform:uppercase}
+.rtv-ttx.is-bottom .ln:first-of-type+.ln{margin-top:auto}
+.c-w{color:#fff}.c-y{color:#ffff3c}.c-c{color:#3cffff}.c-g{color:#3cff3c}.c-r{color:#ff3c3c}.c-m{color:#ff3cff}
+.bg-r{background:#e00000;color:#fff}.bg-g{background:#00c000;color:#000}.bg-y{background:#e8e800;color:#000}.bg-b{background:#1428d8;color:#fff}
+.rtv-ttx .bump{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;padding:10%;font-family:var(--f-rei);font-style:italic;font-size:6cqw;text-align:center;line-height:1.25;white-space:pre-line}
+.rtv-ttx .bump.is-text{font-family:var(--f-bc);font-style:normal}
+
+/* side panel: desktop column, phone strip */
+.rtv-side{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+.rtv-grill{display:none}
+.rtv-chb{flex:1;min-width:44px;min-height:46px;max-width:110px;border:0;border-radius:8px;background:#f3f0e8;box-shadow:0 3px 0 #9c978a,inset 0 1px 0 #fff;font:400 12px/1.1 var(--f-house);letter-spacing:.1em;color:#333;display:flex;align-items:center;justify-content:center;gap:6px}
+.rtv-chb:active{transform:translateY(2px);box-shadow:0 1px 0 #9c978a}
+.rtv-chnum{font-family:var(--f-bc);font-size:28px;color:#2b2a27;line-height:1;min-width:46px;text-align:center}
+.rtv-led{width:8px;height:8px;border-radius:50%;background:#e3352b;box-shadow:0 0 8px #e3352b}
+@media(min-width:860px){
+  .rtv-side{width:84px;flex-direction:column;justify-content:flex-start;gap:10px;padding-top:2px}
+  .rtv-grill{display:block;width:62px;height:40px;background:repeating-linear-gradient(#a8a397 0 2px,transparent 2px 6px);border-radius:4px;opacity:.8}
+  .rtv-chb{flex:none;width:66px;max-width:none;flex-direction:column;gap:2px}
+  .rtv-chnum{font-size:30px}
+}
+
+/* ---------- the deck: black VCR ---------- */
+.rtv-deckwrap{position:relative;padding-top:60px;transition:padding .4s}
+.rtv-deckwrap.no-tape{padding-top:14px}
+.rtv-vcr{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;background:linear-gradient(#262624,#151514);border-radius:6px;box-shadow:0 14px 26px -12px rgba(0,0,0,.5);color:#ececec}
+.rtv-slot{flex:1 1 100%;order:-1;height:28px;display:flex;align-items:center;padding:0 10px;background:#0b0b0a;border-radius:3px;box-shadow:inset 0 2px 0 #000;color:#9a9a9a;font:400 10px/1 var(--f-house);letter-spacing:.18em;white-space:nowrap;overflow:hidden;text-transform:uppercase}
+.rtv-vfd{flex:1;min-width:0;padding:0 10px;text-align:right;font-family:var(--f-bc);font-size:22px;line-height:1.3;color:var(--rtv-vfd);text-shadow:0 0 8px rgba(125,255,182,.6);background:var(--rtv-vfd-bg);border-radius:3px}
+.rtv-tbar{display:flex;gap:4px;width:100%}
+.rtv-tbar button{flex:1 1 0;min-width:44px;min-height:44px;border:0;border-radius:4px;background:#2f2f2d;color:#ececec;font-family:var(--f-bc);font-size:20px;line-height:1;box-shadow:inset 0 -3px 0 rgba(0,0,0,.45);padding:0 6px}
+.rtv-tbar button[aria-pressed=true]{background:#ececec;color:#111}
+.rtv-tbar button.live{font:500 11px/1 var(--f-house);letter-spacing:.14em}
+.rtv-tbar button.live[aria-pressed=true]{background:var(--rtv-live);color:#fff}
+.rtv-tbar button:focus-visible{outline-color:#fff;outline-offset:2px}
+@media(min-width:860px){
+  .rtv-vcr{padding:12px;gap:12px}
+  .rtv-slot{flex:1 1 150px;order:0}
+  .rtv-vfd{flex:none;min-width:124px;font-size:26px}
+  .rtv-tbar{width:100%}
+}
+.rtv-cass{position:absolute;left:50%;top:0;z-index:1;width:min(260px,80%);height:72px;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 12px 0;border:0;border-radius:5px 5px 0 0;background:linear-gradient(#232322,#111);box-shadow:0 -6px 14px -8px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.rtv-cass.is-out{opacity:0;transform:translate(-50%,-30px);pointer-events:none;visibility:hidden}
+.rtv-cass .rtv-clb{display:block;width:100%;padding:3px 8px;background:#f6f4ee;border-left:6px solid var(--c,#999);font-family:var(--f-hand);font-size:22px;line-height:1.05;color:#151515;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtv-reels{display:flex;gap:30px}
+.rtv-reels i{display:block;width:18px;height:18px;border-radius:50%;border:3px dotted #aaa}
+.rtv-cass.is-spin .rtv-reels i{animation:rtv-spin 2.2s linear infinite}
+@keyframes rtv-spin{to{transform:rotate(360deg)}}
+.rtv-cass:focus-visible{outline-color:#fff}
+
+/* question panel inside the VCR: series, the question, which answer is on, Back / Skip. Black deck, no cream. */
+.rtv-seq{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px 10px 10px;background:#0b0b0a;border-radius:3px;box-shadow:inset 0 2px 0 #000}
+.rtv-seq[hidden]{display:none}
+.rtv-sqtxt{min-width:0}
+.rtv-sqtxt p{margin:0;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+/* the question in the deck's own glowing display face, like the answer position under it */
+.rtv-sqq{font-family:var(--f-bc);font-size:21px;line-height:1.12;color:var(--rtv-vfd);text-shadow:0 0 8px rgba(125,255,182,.5)}
+.rtv-sqa{margin-top:5px!important;font-family:var(--f-bc);font-size:19px;line-height:1.15;color:var(--rtv-vfd);text-shadow:0 0 8px rgba(125,255,182,.5)}
+.rtv-sqbtns{display:flex;gap:4px}
+.rtv-sqb{flex:1 1 0;min-width:44px;min-height:44px;border:0;border-radius:4px;background:#2f2f2d;color:#ececec;font:500 11px/1 var(--f-house);letter-spacing:.14em;text-transform:uppercase;box-shadow:inset 0 -3px 0 rgba(0,0,0,.45);padding:0 8px}
+.rtv-sqb:hover:not(:disabled){background:#ececec;color:#111}
+.rtv-sqb:disabled{opacity:.35;cursor:default}
+.rtv-sqb:focus-visible{outline-color:#fff;outline-offset:2px}
+@media(min-width:860px){
+  .rtv-seq{flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:10px 12px}
+  .rtv-sqtxt{flex:1}
+  .rtv-sqbtns{flex:none}
+  .rtv-sqb{flex:none;min-width:92px}
+  .rtv-sqq{font-size:23px}
+}
+
+/* ---------- the remote ---------- */
+.rtv-remote{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:linear-gradient(#2c2c2a,#1b1b1a);color:#ececec;box-shadow:0 20px 34px -18px rgba(0,0,0,.6)}
+@media(min-width:860px){.rtv-remote{border-radius:26px}}
+.rtv-rtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rtv-rl{min-width:92px;padding:2px 10px;text-align:center;font-family:var(--f-bc);font-size:22px;line-height:1.3;color:var(--rtv-vfd);background:var(--rtv-vfd-bg);border-radius:4px}
+.rtv-btn{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid #666;color:#ececec;font:400 11px/1 var(--f-house);letter-spacing:.14em;text-transform:uppercase}
+.rtv-btn:hover{background:#ececec;color:#111}
+.rtv-remote button:focus-visible{outline-color:#fff}
+/* index off (tv.html data-index): only the channel readout and Watch big remain */
+.rtv-remote[data-index=off] :is(.rtv-idxbox,.rtv-modes,.rtv-keys,.rtv-fx,.rtv-hint){display:none}
+
+/* channel index. Open item O1: three quiet restyles, chosen with ?remote=mono|active|grey (default mono).
+   All three keep one-tap tuning and "what's on now". None uses cyan or green. */
+.rtv-idxh{display:flex;justify-content:space-between;margin:0;padding:2px 8px 6px;font-family:var(--f-bc);font-size:17px;line-height:1.1;color:#cccccc}
+.rtv-idx{list-style:none;margin:0;padding:0}
+.rtv-ix{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:6px;align-items:baseline;width:100%;min-height:48px;padding:6px 8px;border:0;background:none;text-align:left;font-family:var(--f-bc);font-size:18px;line-height:1.1}
+.rtv-ix .n{grid-row:1/3}
+.rtv-ix .nm{text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtv-ix .ep{grid-column:2;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* mono: white on black VT323; the live row is marked with a pointer and an underline, nothing inverted */
+.rtv-remote[data-skin=mono] .rtv-idxbox{padding:6px;background:#000;border-radius:8px}
+.rtv-remote[data-skin=mono] .rtv-ix{color:#ececec}
+.rtv-remote[data-skin=mono] .rtv-ix .ep{color:#aaaaaa}
+.rtv-remote[data-skin=mono] .rtv-ix:hover{background:#161616}
+.rtv-remote[data-skin=mono] .rtv-ix[aria-current=true] .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.rtv-remote[data-skin=mono] .rtv-ix[aria-current=true] .n::before{content:"\25B8";position:absolute;margin-left:-.9em}
+.rtv-remote[data-skin=mono] .rtv-ix[aria-current=true] .ep{color:#fff}
+/* active: the same black panel, every row dim, only the row you are on is inverted */
+.rtv-remote[data-skin=active] .rtv-idxbox{padding:6px;background:#000;border-radius:8px}
+.rtv-remote[data-skin=active] .rtv-ix{color:#8c8c8c}
+.rtv-remote[data-skin=active] .rtv-ix .ep{color:#6e6e6e}
+.rtv-remote[data-skin=active] .rtv-ix:hover{color:#ececec}
+.rtv-remote[data-skin=active] .rtv-ix[aria-current=true]{background:#ececec;color:#111}
+.rtv-remote[data-skin=active] .rtv-ix[aria-current=true] .ep{color:#333}
+/* grey: no black panel. Rows sit straight on the remote's own grey, set in Oswald, divided by hairlines */
+.rtv-remote[data-skin=grey] .rtv-idxh{font-family:var(--f-house);font-size:10px;letter-spacing:.16em;color:#aaaaaa}
+.rtv-remote[data-skin=grey] .rtv-ix{font-family:var(--f-house);font-size:12px;letter-spacing:.1em;color:#d8d8d8;border-top:1px solid #3d3d3a;border-radius:0}
+.rtv-remote[data-skin=grey] li:first-child .rtv-ix{border-top-color:#555}
+.rtv-remote[data-skin=grey] .rtv-ix .ep{font-family:var(--f-rei);font-style:italic;text-transform:none;letter-spacing:0;font-size:14px;color:#aaaaaa}
+.rtv-remote[data-skin=grey] .rtv-ix:hover{background:#34342f}
+.rtv-remote[data-skin=grey] .rtv-ix[aria-current=true]{background:#3c3c39;box-shadow:inset 3px 0 0 #ececec;color:#fff}
+
+.rtv-modes{display:grid;grid-template-columns:repeat(3,1fr);border-radius:8px;overflow:hidden}
+.rtv-modes button{min-height:44px;border:0;background:var(--rtv-key);color:#eee;font:400 11px/1 var(--f-house);letter-spacing:.14em;text-transform:uppercase}
+.rtv-modes button+button{border-left:1px solid #222}
+.rtv-modes button[aria-pressed=true]{background:#ececec;color:#111}
+.rtv-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rtv-keys button{min-height:44px;border:0;border-radius:22px;background:var(--rtv-key);color:#eee;font:400 14px/1 var(--f-house);box-shadow:inset 0 -3px 0 rgba(0,0,0,.4)}
+.rtv-keys button:active{transform:translateY(1px)}
+.rtv-fx{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.rtv-fx button{min-height:44px;border:0;border-radius:5px;font:500 10px/1.1 var(--f-house);letter-spacing:.1em;text-transform:uppercase}
+.rtv-fx button:disabled{opacity:.35;cursor:default}
+.rtv-hint{margin:0;font-family:var(--f-rei);font-style:italic;font-size:13px;line-height:1.35;color:#aaaaaa}
+@media(min-width:860px){
+  .rtv-keys button,.rtv-fx button{min-height:38px}
+  .rtv-fx button{min-height:32px}
+}
+
+/* ---------- the tapes ---------- */
+/* the tapes: after the remote on phones and tablets; under it, in the right column, on desktop */
+.rtv-tapes{min-width:0;margin:0}
+.rtv-sub{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--rtv-line)}
+.rtv-sub h2{font-family:ReiCaslon,Georgia,serif;font-weight:400;font-size:clamp(24px,2.6vw,30px);line-height:1;margin:0}
+/* phones and tablets: one native swipe row, the next cassette peeks in; no carousel script */
+.rtv-stack{display:grid;grid-auto-flow:column;grid-auto-columns:min(80%,300px);gap:12px;align-items:stretch;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:6px;padding:6px 6px 12px;margin:0 -6px;scrollbar-width:thin}
+.rtv-stack>.rtv-tape{scroll-snap-align:start}
+@media(min-width:860px){
+  /* desktop: the set on the left; the remote and, beneath it, the tapes share the right column */
+  .rtv-grid{grid-template-rows:auto 1fr}
+  .rtv-grid>.rtv-stage{grid-column:1;grid-row:1/span 2}
+  .rtv-grid>.rtv-remote{grid-column:2;grid-row:1}
+  .rtv-grid>.rtv-tapes{grid-column:2;grid-row:2}
+  .rtv-stack{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr);overflow:visible;padding:6px 6px 8px}
+}
+/* in a row the cassettes keep their tilt but not the stacked sideways offsets */
+.rtv-stack .rtv-tape{width:100%;transform:rotate(var(--r,0))}
+.rtv-stack .rtv-tape:hover{transform:translateY(-3px) rotate(var(--r,0))}
+.rtv-tape{display:flex;align-items:center;gap:10px;width:calc(100% - 22px);min-height:58px;height:58px;padding:7px 10px;border:0;border-radius:4px;text-align:left;color:#ececec;background:linear-gradient(#272726,#111110);box-shadow:0 6px 10px -6px rgba(0,0,0,.45);transform:translateX(var(--x,0)) rotate(var(--r,0));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.rtv-tape:hover{transform:translateX(calc(var(--x,0px) + 10px)) rotate(var(--r,0))}
+.rtv-tape .lbl{flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;background:#f6f4ee;border-left:8px solid var(--c,#999);color:#151515;overflow:hidden}
+.rtv-tape .lbl b{font:400 24px/1 var(--f-hand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtv-tape .lbl small{flex:none;font:400 10px/1 var(--f-house);letter-spacing:.12em;text-transform:uppercase;color:#625f5a}
+/* a question tile: its text may take two lines, the answer count and runtime sit under it */
+.rtv-tape.is-q{height:auto;min-height:58px}
+.rtv-tape.is-q .lbl{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:5px 10px}
+.rtv-tape.is-q .lbl b{max-width:100%;font-size:21px;line-height:.98;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.rtv-tape.is-q .lbl small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtv-tape .cn{display:none}
+@media(min-width:600px){.rtv-tape .cn{display:inline}}
+.rtv-tape .sp{flex:none;font:400 9px/1 var(--f-house);letter-spacing:.12em;color:#aaa}
+.rtv-tape:focus-visible{outline-color:var(--rtv-ink)}
+.rtv-tape.is-gone{background:none;box-shadow:none;outline:1px dashed #9d9a93;outline-offset:-1px;color:var(--rtv-mute);justify-content:center}
+.rtv-tape.is-gone>*{display:none}
+.rtv-tape.is-gone::after{content:"in the deck";font:400 10px/1 var(--f-house);letter-spacing:.16em;text-transform:uppercase}
+.rtv-empty{font-family:var(--f-rei);font-style:italic;color:var(--rtv-mute);margin:0}
+
+/* ---------- watch big: fixed overlay (or Fullscreen API on the same element) ---------- */
+.rtv-close{display:none}
+.rtv-stage.is-big{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:0;padding:16px;overflow:auto;background:#0b0b0a;overscroll-behavior:contain}
+.rtv-stage.is-big .rtv-close{display:inline-flex;position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:5;align-items:center;min-height:44px;min-width:44px;padding:0 16px;background:#111;color:#eee;border:1px solid #666;font:400 11px/1 var(--f-house);letter-spacing:.14em;text-transform:uppercase}
+.rtv-stage.is-big .rtv-close:hover{background:#eee;color:#111}
+.rtv-stage.is-big .rtv-close:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.rtv-stage.is-big .rtv-set,.rtv-stage.is-big .rtv-deckwrap{width:min(100%,max(340px,calc((100dvh - 400px)*1.3333)))}
+.rtv-stage.is-big .rtv-set{flex-direction:column;gap:8px;padding:0;background:none;box-shadow:none;border-radius:0}
+.rtv-stage.is-big .rtv-set::before{display:none}
+.rtv-stage.is-big .rtv-side{width:auto;flex-direction:row;justify-content:space-between;padding:0 2px}
+.rtv-stage.is-big .rtv-chnum{color:#ececec}
+.rtv-stage.is-big .rtv-grill{display:none}
+.rtv-stage.is-big .rtv-chb{flex:1;width:auto;max-width:110px;flex-direction:row;gap:6px}
+.rtv-stage.is-big .rtv-deckwrap{margin-top:8px}
+@media(max-width:360px){
+  .rtv-stage.is-big .rtv-tbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (min-width:600px) and (max-height:540px){
+  .rtv-stage.is-big{flex-direction:row;align-items:safe center;gap:24px;padding:72px 16px 16px}
+  .rtv-stage.is-big .rtv-set{flex:none;width:min(48%,calc((100dvh - 145px)*1.3333))}
+  .rtv-stage.is-big .rtv-deckwrap{flex:none;width:calc(50% - 12px);max-width:440px;padding-top:0;margin-top:0}
+  .rtv-stage.is-big .rtv-cass{top:-44px}
+  .rtv-stage.is-big .rtv-slot{flex:1 1 120px;order:0}
+  .rtv-stage.is-big .rtv-vfd{flex:0 0 104px;white-space:nowrap}
+}
+html.rtv-lock,html.rtv-lock body{overflow:hidden}
+
+/* ---------- reduced motion: no static animation, no drift, no tracking band, no reel spin, no entry fade ---------- */
+@media(prefers-reduced-motion:reduce){
+  .rtv-video{animation:none}
+  .rtv-screen.is-track .rtv-trk{display:none;animation:none}
+  .rtv-cass,.rtv-cass.is-spin .rtv-reels i,.rtv-tape,.rtv-deckwrap{animation:none;transition:none}
+  .rtv-set::before{transition:none}
+}

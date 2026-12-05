@@ -1,0 +1,59 @@
+{#- Garden intro data: the first three colorways of each style, in fixed style order, from this
+    night's own product list; photos that are still "coming soon" never strobe. -#}
+{%- set intro = namespace(groups=[]) -%}
+{%- if mode == 'garden' and show_intro and colors and event.state != 'closed' -%}
+{%- for family, label, ms in [('arched duffle', 'Arched Duffle', 140), ('passport', 'Passport', 120), ('bellypack', 'Bellypack', 100)] -%}
+{%- set pick = namespace(images=[], names=[]) -%}
+{%- for c in colors -%}
+{%- if pick.images|length < 3 and c.style.name.lower().startswith(family) and 'coming-soon' not in c.photo_path and c.name not in pick.names -%}
+{# Keep the stored catalog prefix separate: deployment versions emitted asset URLs, not DB paths. #}
+{%- set src = ('/static/aw26/intro/' ~ c.photo_path[13:-4] ~ '.webp') if (c.photo_path.startswith('/static' ~ '/aw26/image-') and c.photo_path.endswith('.png')) else c.photo_path -%}
+{%- set pick.images = pick.images + [src] -%}{%- set pick.names = pick.names + [c.name] -%}
+{%- endif -%}
+{%- endfor -%}
+{%- if pick.images -%}{%- set intro.groups = intro.groups + [{'style': label, 'ms': ms, 'images': pick.images}] -%}{%- endif -%}
+{%- endfor -%}
+{%- endif -%}
+{#- Signed-out welcome: /join, and /login unless it is the sign-in form (?signin=1) or a claim-card login. -#}
+{%- set guest_welcome = mode == 'join' or (mode == 'login' and not claim_card and 'signin' not in request.query_params and 'card' not in request.query_params) -%}
+{#- Normal sign-in (?signin=1, never a claim card) wears the same site header as the welcome; its card drops its own wreath. -#}
+{%- set signin_view = mode == 'login' and not claim_card and 'signin' in request.query_params and 'card' not in request.query_params -%}
+{#- Entry doors carry their own wreath; every other identity page (and the welcome/sign-in above) wears the shared
+    storefront header from World/TV/Journal: one centred wreath, the four ovals, the three tabs. -#}
+{%- set entry_door = mode in ['invite', 'join', 'login', 'check', 'session', 'closed', 'error', 'garden_missing'] -%}
+{%- set site_header = not entry_door or guest_welcome or signin_view -%}
+<!doctype html>
+<html lang="en"{% if intro.groups %} data-garden-intro="{{ event.slug }}"{% endif %}>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>rei · {% if mode == 'garden' %}{{ event.name }}{% elif mode == 'you' %}you{% elif guest_welcome %}join{% else %}come in{% endif %}</title>
+<link rel="icon" href="/static/rei-logo.webp"><link rel="stylesheet" href="/static/style.css?v=compact-20261021"><link rel="stylesheet" href="/static/entry-garden.css?v=onboarding-20261101"><link rel="stylesheet" href="/static/you-claims.css?v=claim-20261116">{% if guest_welcome %}<link rel="stylesheet" href="/static/guest-welcome.css?v=welcome-20261205-v3">{% endif %}{% if site_header %}<link rel="stylesheet" href="/static/storefront-header.css?v=shared-header-20261205">{% endif %}
+<link rel="stylesheet" href="/static/motion.css?v=viewport-tabs-20261205-v2"><script src="/static/motion.js?v=viewport-tabs-20261205-v2"></script><link rel="expect" href="#motion-ready" blocking="render">
+{% if mode in ['session', 'claim', 'claim_all'] %}<script src="/static/session.js?v=reminder-v1" defer></script>{% endif %}
+{% if mode in ['claim_card', 'claim_complete', 'you'] %}<script src="/static/entry-garden.js?v=copy-20261031" defer></script>{% endif %}
+{% if mode in ['you', 'claim', 'claim_all', 'claim_card', 'claim_complete'] %}<script src="/static/city-search.js?v=world-20261119" defer></script>{% endif %}
+</head><body{% if vip_entry %} class="vip-entry"{% endif %}>
+{% macro rei_name(unit) %}{{ unit.colorway.public_name }} · № {{ unit.edition }}{% endmacro %}
+{% set signed_in = mode in ['garden', 'you', 'claim', 'claim_complete', 'claim_all', 'claim_all_failed', 'garden_error'] or (mode == 'claim_card' and person) %}
+{% if not entry_door %}{% with show_nav=signed_in, current=mode, viewer=viewer if signed_in else none, storefront_header=true %}{% include '_header.html' %}{% endwith %}{% elif guest_welcome or signin_view %}{# You's guest face (welcome or sign-in): one brand, the three tabs, You selected #}{% with show_nav=true, current='you', viewer=none, storefront_header=true %}{% include '_header.html' %}{% endwith %}{% endif %}
+<main class="identity-shell mode-{{ mode }}{% if guest_welcome %} guest-shell has-nav{% else %}{% if entry_door %} entry-page{% endif %} {% if mode == 'you' %}account-shell{% elif mode == 'buy' %}product-shell{% elif mode == 'garden' %}garden-shell{% elif mode in ['invite', 'claim_all', 'claim_all_failed'] %}wide-form-shell{% else %}form-shell{% endif %}{% if signed_in or signin_view %} has-nav{% endif %}{% endif %}">
+{% if mode == 'invite' %}{% include 'ui/invite.html' %}
+{% elif mode == 'join' %}{% include 'ui/join.html' %}
+{% elif mode == 'login' %}{% include 'ui/login.html' %}
+{% elif mode == 'check' %}{% include 'ui/check.html' %}
+{% elif mode == 'session' %}{% include 'ui/session.html' %}
+{% elif mode == 'buy' %}{% include 'ui/buy.html' %}
+{% elif mode == 'claim' %}{% include 'ui/claim.html' %}
+{% elif mode == 'claim_card' %}{% include 'ui/claim_card.html' %}
+{% elif mode == 'claim_complete' %}{% include 'ui/claim_complete.html' %}
+{% elif mode == 'claim_all' %}{% include 'ui/claim_all.html' %}
+{% elif mode == 'claim_all_failed' %}{% include 'ui/claim_all_failed.html' %}
+{% elif mode == 'garden' %}{% include 'ui/garden.html' %}
+{% elif mode == 'garden_missing' %}{% include 'ui/garden_missing.html' %}
+{% elif mode == 'garden_error' %}{% include 'ui/garden_error.html' %}
+{% elif mode == 'you' %}{% include 'ui/you.html' %}
+{% elif mode == 'closed' %}{% include 'ui/closed.html' %}
+{% else %}{% include 'ui/error.html' %}
+{% endif %}
+{% if intro.groups %}<script type="application/json" id="garden-intro-data">{{ {'slug': event.slug, 'groups': intro.groups, 'date': date.split(' · ')[0], 'city': event.city, 'vip': vip_intro|default(false)}|tojson }}</script>{% endif %}
+<i id="motion-ready" hidden></i>
+</main></body></html>

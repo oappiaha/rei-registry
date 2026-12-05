@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+{% set pages = {
+  'atlas': {'title': 'the atlas', 'href': '/atlas', 'voice': "come see where the Rei's live.", 'label': 'the atlas',
+            'body': "a map of the Rei's, city by city."},
+  'world': {'title': 'the world', 'href': '/world', 'voice': 'the room empties into the city.', 'label': 'the world · coming soon',
+            'body': 'the season’s films and archive are taking shape.'},
+  'reitv': {'title': 'rei tv', 'href': '/tv', 'voice': 'the broadcast from inside the world.', 'label': 'rei tv · coming soon',
+            'body': 'new programming is on its way.'},
+} %}{% set here = pages[mode] %}
+<title>rei · {{ here.title }}</title>
+<link rel="icon" href="/static/rei-logo.webp">
+<link rel="stylesheet" href="/static/style.css?v=compact-20261021"><link rel="stylesheet" href="/static/records.css?v=footer-20261021">
+<link rel="stylesheet" href="/static/motion.css?v=viewport-tabs-20261205-v2"><script src="/static/motion.js?v=viewport-tabs-20261205-v2"></script><link rel="expect" href="#motion-ready" blocking="render">
+{% if mode == 'atlas' %}<link rel="stylesheet" href="/static/atlas.css?v=clusters-20261120"><script src="/static/atlas.js?v=clusters-20261120" defer></script>{% endif %}
+</head>
+<body>
+{% with show_nav=true, current=mode, viewer=viewer %}{% include '_header.html' %}{% endwith %}
+<main class="product-shell destination mode-{{ mode }} has-nav">
+
+{% if mode != 'atlas' %}<h1 class="q">{{ here.title }}</h1>{% endif %}
+{% if mode == 'atlas' %}
+<section class="atlas" aria-label="globe">
+<div class="atlas-stage" data-atlas-stage>
+<h1 class="sr">Atlas</h1>
+<div class="atlas-label"><span>{{ markers|length }} Reis alive · {{ city_count }} {{ 'city' if city_count == 1 else 'cities' }}</span></div>
+<canvas class="atlas-globe" role="img" tabindex="0" aria-label="A globe of the continents. City-level locations of Rei's shared by their owners. Drag or use the arrow keys to turn it." aria-describedby="atlas-hint"></canvas>
+{% for m in markers %}
+<button type="button" class="atlas-marker" data-atlas-marker data-lon="{{ m.lon }}" data-lat="{{ m.lat }}" data-city="{{ m.city }}" data-name="{{ m.name }}" data-style="{{ m.style }}" data-photo="{{ m.photo }}" style="--marker-color:{{ m.color }}" aria-label="{{ m.city }}: {{ m.name }} {{ m.style }}, Rei {{ loop.index }}" aria-expanded="false" aria-controls="atlas-sample" hidden><span></span></button>
+{% endfor %}
+<aside id="atlas-sample" class="atlas-sample" aria-label="Rei details" hidden>
+<img data-sample-photo alt=""><div><p class="atlas-sample-city" data-sample-city></p><p data-sample-name></p>
+<div class="atlas-city-pager" data-sample-pager role="group" aria-label="Rei's in this city" hidden>
+<button type="button" data-sample-prev aria-label="previous Rei in this city">←</button><label class="atlas-city-picker"><span data-sample-count aria-hidden="true"></span><select data-sample-picker aria-label="Choose a Rei"></select></label><button type="button" data-sample-next aria-label="next Rei in this city">→</button>
+</div><button type="button" class="atlas-group-zoom" data-sample-zoom hidden>zoom in</button></div>
+<button type="button" data-sample-close aria-label="close details">×</button>
+</aside>
+<div class="atlas-controls" role="group" aria-label="globe controls">
+{% if markers %}<button class="atlas-btn" type="button" data-atlas-next aria-label="next Rei">→</button>{% endif %}
+<button class="atlas-btn" type="button" data-atlas-zoom="in" aria-label="zoom in">+</button>
+<button class="atlas-btn" type="button" data-atlas-zoom="out" aria-label="zoom out">−</button>
+<button class="atlas-btn atlas-nyc" type="button" data-atlas-nyc aria-label="explore New York City">NYC</button>
+<button class="atlas-btn atlas-reset" type="button" data-atlas-reset aria-label="reset globe">⟲</button>
+</div>
+<div class="atlas-scale" data-atlas-scale aria-hidden="true" hidden></div>
+<a class="atlas-attribution" href="/static/geo/ATTRIBUTION.txt" target="_blank" rel="noopener">map data</a>
+<p class="sr" data-atlas-status role="status" aria-live="polite"></p>
+</div>
+<p class="atlas-voice">{% if markers %}come see where the Rei's live.{% else %}No Rei's shared yet. Choose your city in You.{% endif %}</p>
+<p class="sr" id="atlas-hint">Drag to turn. Pinch or scroll to zoom. Use NYC to explore New York City's boroughs and neighborhoods. Arrow keys turn the globe; Home resets it. Next Rei cycles through every shared Rei. Numbered markers count nearby Rei's. Zoom in to separate cities. Use the arrows or numbered picker in their details to browse every Rei. Locations are city centres, not addresses.</p>
+<noscript><p class="atlas-fallback">Enable JavaScript to explore the globe.</p></noscript>
+</section>
+{% else %}
+<p class="label center">coming soon</p>
+{% endif %}
+
+{% if mode != 'atlas' %}<div class="record-actions">
+<a class="button" href="/garden">the garden</a>
+{% if viewer %}<a class="button secondary" href="/you">you</a>{% else %}<a class="button secondary" href="/login">sign in</a>{% endif %}
+</div>
+<nav class="destination-more" aria-label="more of rei"><ul>{% for key, other in pages.items() %}<li><a href="{{ other.href }}"{% if key == mode %} aria-current="page"{% endif %}>{{ other.title }}</a></li>{% endfor %}</ul></nav>
+{% endif %}
+<i id="motion-ready" hidden></i>
+</main></body></html>

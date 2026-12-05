@@ -1,0 +1,16 @@
+{# World, TV and Journal share the storefront's header (styles: /static/storefront-header.css). Context:
+   store_current ('tv' | 'journal' | none) marks the current destination; show_nav and current drive the
+   registry tabs exactly as _header.html does. Store links are canonical; the private review gateway alone
+   rewrites them for its fixture. Keep .site-head and .registry-nav: Watch big and motion code use them. #}
+<header class="site-head store-head">
+  <nav class="store-links store-left" aria-label="Shop">
+    <a class="store-pill" data-native-navigation href="https://reibyrei.com/collections/all">shop</a>
+    <a class="store-pill" data-native-navigation href="https://reibyrei.com/about">about</a>
+  </nav>
+  <a class="store-brand" data-native-navigation href="https://reibyrei.com/" aria-label="rei by Rei home"><img src="/static/rei-logo.webp" width="549" height="514" alt=""></a>
+  <nav class="store-links store-right" aria-label="Explore">
+    <a class="store-pill" href="/tv" aria-label="TV"{% if store_current|default(none) == 'tv' %} aria-current="page"{% endif %}><img src="/static/storefront/tv.webp" width="20" height="20" alt=""></a>
+    <a class="store-pill" href="/journal" aria-label="Journal"{% if store_current|default(none) == 'journal' %} aria-current="page"{% endif %}><img src="/static/storefront/journal.webp" width="20" height="20" alt=""></a>
+  </nav>
+  {% if show_nav %}<nav class="registry-nav" aria-label="registry"><a href="/world" {% if current in ['world', 'tv', 'garden'] %}aria-current="page"{% endif %}>the world</a><a href="/atlas" {% if current == 'atlas' %}aria-current="page"{% endif %}>atlas</a><a href="/you" {% if current == 'you' %}aria-current="page"{% endif %}>you</a></nav>{% endif %}
+</header>

@@ -1,0 +1,4 @@
+<input class="field" id="atlas-city" name="city" type="text" maxlength="100" autocomplete="address-level2" list="city-suggestions" data-city-input aria-describedby="city-help" placeholder="Any city or borough" value="{{ atlas_location[0] if atlas_location else person.city }}">
+<datalist id="city-suggestions">{% for key, city in atlas_cities.items() %}<option value="{{ city[0] }}"></option>{% endfor %}</datalist>
+
+<p class="small" id="city-help">Any city is welcome. Suggestions help place your Rei on Atlas.</p>

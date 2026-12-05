@@ -1,0 +1,9 @@
+{% if color.designer_notes or (unit is defined and unit.designer_notes) %}
+<link rel="stylesheet" href="/static/designer-notes.css?v=type-20261031">
+<script src="/static/designer-notes.js?v=type-20261031" defer></script>
+<details class="designer-notes">
+<summary><span class="designer-orb" aria-hidden="true"></span><span class="designer-note-label">Designer’s note</span><span class="designer-note-sign" aria-hidden="true"></span></summary>
+{% if color.designer_notes %}<p>{% if color.designer_notes.startswith('*EXCLUSIVE*\n') %}<em>EXCLUSIVE</em><br>{{ color.designer_notes[12:] }}{% else %}{{ color.designer_notes }}{% endif %}</p>{% endif %}
+{% if unit is defined and unit.designer_notes %}<p>{{ unit.designer_notes }}</p>{% endif %}
+</details>
+{% endif %}

@@ -1,0 +1,21 @@
+{# Signed-out welcome for /login and /join: one picture, one form. The form is the
+   existing POST /join (name, email, csrf, optional room_emails); the consent box is optional and
+   checked by default, and the account never depends on it. Returning members use /login?signin=1. #}
+<section class="gw" aria-labelledby="gw-title">
+<figure class="gw-figure"><img src="/static/aw26/intro/image-01.webp" alt="" width="540" height="720" fetchpriority="high"></figure>
+<div class="gw-copy">
+<p class="gw-kicker">the world of Rei</p>
+<h1 class="gw-title" id="gw-title">Come in.</h1>
+<p class="gw-voice">One account for everything you keep.</p>
+<form class="gw-form" action="/join" method="post" data-entry-form>
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="name">name</label><input id="name" name="name" maxlength="100" required autocomplete="given-name">
+<label for="email">email</label><input id="email" name="email" type="email" maxlength="320" required autocomplete="email" aria-describedby="gw-note">
+<label class="choice"><input type="checkbox" name="room_emails" value="yes" checked>{{ consent_text }}</label>
+<button class="button wide" type="submit" data-busy="sending your link…">join</button>
+</form>
+<p class="gw-note" id="gw-note">no password. we’ll email you a link.</p>
+<p class="gw-alt">already a member? <a href="/login?signin=1">sign in</a></p>
+</div>
+</section>
+<script src="/static/entry-garden.js?v=copy-20261031" defer></script>

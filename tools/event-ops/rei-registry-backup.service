@@ -1,0 +1,35 @@
+[Unit]
+Description=Encrypted registry PostgreSQL 17 backup
+Wants=network-online.target
+After=network-online.target
+# Root must wire OnFailure to the approved alert route before acceptance.
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+WorkingDirectory=/var/lib/rei-backup
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=/opt/rei-world/current/.env
+ExecStart=/opt/rei-backup/venv/bin/python /opt/rei-backup/backup.py backup --config /etc/rei-backup/source.json --key /etc/rei-backup/archive.key --out /var/lib/rei-backup/archives
+ExecStartPost=/opt/rei-backup/venv/bin/python /opt/rei-backup/publish-status.py
+TimeoutStartSec=15min
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/rei-backup /opt/rei-world/runtime
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LimitCORE=0
+MemoryMax=768M
+StandardOutput=journal
+StandardError=journal

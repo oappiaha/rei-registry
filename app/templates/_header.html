@@ -1,0 +1,11 @@
+{# Shared registry header. Context: show_nav (tabs), current ('garden'|'you'|none), viewer (optional:
+   name, city, night{slug,name,date,tonight}). Atlas links to its globe. #}
+{% if storefront_header|default(false) %}
+{% include '_storefront_header.html' %}
+{% else %}
+<header class="site-head{% if show_nav %} with-nav{% endif %}{% if viewer %} with-viewer{% endif %}">
+<a class="brand" href="/" aria-label="rei registry home"><img class="mark" src="/static/rei-logo.webp" alt=""><span class="wordmark">rei by Rei</span></a>
+{% if show_nav %}<nav class="registry-nav" aria-label="registry"><a href="/world" {% if current in ['world', 'tv', 'garden'] %}aria-current="page"{% endif %}>the world</a><a href="/atlas" {% if current == 'atlas' %}aria-current="page"{% endif %}>atlas</a><a href="/you" {% if current == 'you' %}aria-current="page"{% endif %}>you</a></nav>{% endif %}
+
+</header>
+{% endif %}

@@ -1,0 +1,34 @@
+{% if unit %}
+<h1 class="q">Claim your Rei.</h1>
+<figure class="claim-bag">
+<img src="{{ unit.colorway.photo_path }}" alt="{{ unit.colorway.public_name }}">
+<figcaption>{{ unit.colorway.public_name }} · № {{ unit.edition }}</figcaption>
+</figure>
+{% if not person or not person.email_proven_at %}
+<p class="note">Sign in with the email you used at checkout.</p>
+<a class="button wide claim-primary" href="/login?card={{ unit.chip_id }}">Sign in</a>
+{% elif claim_available %}
+<p class="note">Use the card attached to this bag.</p>
+<form method="post" action="/claim-card/{{ unit.chip_id }}" data-entry-form>
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% include 'ui/claim-city.html' %}
+<button class="button wide" type="submit" data-busy="Claiming…">Claim your Rei</button>
+</form>
+{% else %}
+<p class="note">No matching purchase on this account. Sign in with the email you used at checkout.</p>
+<a class="button wide claim-primary" href="/login?card={{ unit.chip_id }}">Use checkout email</a>
+{% endif %}
+{% else %}
+<h1 class="q">Tap your Rei card.</h1>
+<p class="center claim-instruction">Hold your phone near the card attached to your bag, then open the link.</p>
+<details class="claim-manual">
+<summary>Enter a card link or code</summary>
+<form method="post" action="/claim-card" data-entry-form>
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="card-link">Card link or code</label>
+<input id="card-link" name="card" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://world.reibyrei.com/…">
+<button class="button wide" type="submit" data-busy="Finding…">Find my Rei</button>
+</form>
+</details>
+{% endif %}
+<p class="links"><a href="/you">Your Rei’s</a></p>

@@ -1,0 +1,32 @@
+
+<div class="split entry-split">
+<section class="split-intro entry-intro" aria-labelledby="entry-q">
+<img class="wreath" src="/static/rei-logo.webp" alt="" width="549" height="514">
+<h1 class="q brand-title" id="entry-q">rei by Rei</h1>
+{% if vip_entry %}<p class="vip-label">VIP invitation</p>{% endif %}
+<div class="night-label">
+<span class="lbl">{{ event.name }} · Pop-up Shop</span>
+<p class="invite-date">{{ invitation_date }}</p>
+<p class="invite-time">{{ date.split(' · ', 1)[1] }}</p>
+<p class="invite-location">{% with stacked_location=true %}{% include 'ui/event-location.html' %}{% endwith %}</p>
+</div>
+</section>
+{% if confirmed %}
+<div class="split-form entry-card">
+<a class="button wide" href="/garden/{{ event.slug }}">Open The Garden</a>
+</div>
+{% else %}
+<form action="{{ "/invite/vip" if vip_entry else "/invite" }}" method="post" class="split-form entry-card" data-entry-form>
+<input type="hidden" name="event" value="{{ event.slug }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="name">name</label><input id="name" name="name" required maxlength="100" autocomplete="given-name">
+<label for="email">email</label><input id="email" name="email" type="email" required maxlength="320" autocomplete="email">
+<label for="city">city</label><input id="city" name="city" required maxlength="100" autocomplete="address-level2">
+<label class="choice"><input type="checkbox" name="room_emails" value="yes" checked>{{ consent_text }}</label>
+
+<button class="button wide" type="submit" data-busy="sending confirmation…">accept invitation</button>
+<p class="links"><a href="/login">sign in</a></p>
+</form>
+{% endif %}
+</div>
+<script src="/static/entry-garden.js?v=copy-20261031" defer></script>

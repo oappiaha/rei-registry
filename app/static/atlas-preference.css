@@ -1,0 +1,2 @@
+.atlas-preference select{display:block;width:100%;max-width:100%;min-height:36px;margin:6px 0 12px;padding:6px;border:1px solid var(--line);border-radius:0;background:var(--paper,#fff);color:var(--ink);font:inherit;font-size:13px}
+.atlas-preference>a{display:inline-block;margin-left:12px;font-size:12px}

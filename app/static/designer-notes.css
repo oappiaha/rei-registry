@@ -1,0 +1,15 @@
+/* A small, tactile seal for the designer's private note. */
+.designer-notes>summary{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:6px 8px 6px 0;cursor:pointer;list-style:none;border-radius:4px;user-select:none}
+.designer-notes>summary::-webkit-details-marker{display:none}
+.designer-notes>summary:focus-visible{outline:1px solid #0a0a0a;outline-offset:6px}
+.designer-orb{display:block;flex:none;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#777 0%,#292929 25%,#0a0a0a 60%,#000 100%);box-shadow:0 0 10px 3px #00000024,inset 0 0 0 1px #ffffff24;animation:designer-glow 3.6s ease-in-out infinite;transition:transform .25s ease}
+.designer-note-label{font-size:11px;letter-spacing:.1em;color:#666}
+.designer-note-sign::after{content:'+';font-size:16px;color:#777}
+.designer-notes[open] .designer-note-sign::after{content:'−'}
+.designer-notes[open] .designer-orb{animation:none;box-shadow:0 0 12px 4px #00000030,inset 0 0 0 1px #ffffff40}
+.designer-notes>summary:hover .designer-orb{transform:scale(1.08)}
+.designer-notes>p{max-width:48ch}
+@keyframes designer-glow{0%,100%{box-shadow:0 0 8px 2px #00000020,inset 0 0 0 1px #ffffff24}50%{box-shadow:0 0 14px 4px #00000035,inset 0 0 0 1px #ffffff38}}
+@media(prefers-reduced-motion:reduce){.designer-orb{animation:none;transition:none}}
+/* Full text stays available to assistive technology; the visual copy keeps its layout. */
+.designer-notes>p.note-accessible{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;border:0}

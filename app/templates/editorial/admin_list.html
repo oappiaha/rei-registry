@@ -1,0 +1,118 @@
+{#- Admin content list. Context: entries (list[dict]), csrf, is_admin=True, message. Every key is optional. -#}
+{%- set items = entries or [] -%}
+{%- set live = items | selectattr('status', 'equalto', 'published') | list -%}
+{%- set drafts = items | rejectattr('status', 'equalto', 'published') | list -%}
+{%- macro row(e) -%}
+{%- set kind_label = 'Video' if e.kind == 'tv' else 'Story' -%}
+<li class="ea-row" data-kind="{{ e.kind or 'world' }}" data-search="{{ ((e.title or '') ~ ' ' ~ (e.slug or '') ~ ' ' ~ (e.channel_label or '') ~ ' ' ~ (e.series or '') ~ ' ' ~ (e.summary or '') ~ ' ' ~ (e.place or '') ~ ' ' ~ (e.world_role or ''))|lower }}">
+  <a class="ea-row-thumb" href="/admin/content/{{ e.id }}/edit" tabindex="-1" aria-hidden="true">
+    {%- if e.cover_url %}<img src="{{ e.cover_url }}" alt="" loading="lazy" width="96" height="96">{% else %}<span>No cover</span>{% endif -%}
+  </a>
+  <div class="ea-row-main">
+    <h3 class="ea-row-title"><a href="/admin/content/{{ e.id }}/edit">{{ e.title or 'Untitled' }}</a></h3>
+    <p class="ea-row-meta">
+      <span class="ea-badge {{ 'is-published' if e.status == 'published' else 'is-draft' }}">{{ 'Published' if e.status == 'published' else 'Draft' }}</span>
+      <span>{{ 'Season' if (e.kind != 'tv' and e.world_role == 'season') else kind_label }}{% if e.kind == 'tv' and e.channel_label %} · {{ e.channel_label }}{% endif %}{% if e.kind == 'tv' and e.season %} · {{ e.season }}{% endif %}{% if e.kind == 'tv' and e.series %} · {{ e.series }}{% endif %}{% if e.kind != 'tv' and e.world_role != 'season' and e.place %} · {{ e.place }}{% endif %}</span>
+      {%- if e.kind == 'tv' and e.clips %}
+      {%- set inc = e.clips | rejectattr('included', 'equalto', false) | list -%}
+      {%- set rdy = inc | selectattr('media.status', 'equalto', 'ready') | list -%}
+      {%- set bad = inc | selectattr('media.status', 'equalto', 'failed') | list -%}
+      {%- set tstat = 'failed' if bad else ('ready' if (inc and rdy|length == inc|length) else 'processing') -%}
+      <span class="ea-badge ea-vstat {{ 'is-published' if tstat == 'ready' else 'is-failed' if tstat == 'failed' else 'is-draft' }}" data-media-status="tape-{{ tstat }}" data-answers="{{ e.clips|length }}">Tape: {{ e.clips|length }} {{ 'answer' if e.clips|length == 1 else 'answers' }}{% if inc|length != e.clips|length %} · {{ inc|length }} included{% endif %} · {{ rdy|length }} ready{% if bad %} · {{ bad|length }} failed{% endif %}</span>
+      {%- elif e.kind == 'tv' and e.media %}
+      {%- set ms = e.media.status -%}
+      <span class="ea-badge ea-vstat {{ 'is-published' if ms == 'ready' else 'is-failed' if ms == 'failed' else 'is-draft' }}" data-media-status="{{ ms }}">Video: {{ {'uploading': 'uploading', 'queued': 'queued', 'processing': 'processing', 'ready': 'ready', 'failed': 'failed', 'cancelled': 'cancelled'}.get(ms, ms) }}</span>
+      {%- elif e.kind == 'tv' and e.video_url %}<span class="ea-badge is-new" data-media-status="link">Video: YouTube/Vimeo link</span>
+      {%- elif e.kind == 'tv' %}<span class="ea-badge is-new" data-media-status="none">No video yet</span>{% endif %}
+    </p>
+    <p class="ea-row-sub">
+      {%- if e.status == 'published' -%}
+        Live{% if e.published_at %} since {{ e.published_at[:10] }}{% endif %}{% if e.url %} · <span class="ea-mono">{{ e.url }}</span>{% endif %}
+      {%- else -%}
+        Not public. Only you can see this.
+      {%- endif -%}
+    </p>
+  </div>
+  <div class="ea-row-actions">
+    <a class="ea-btn ea-btn-primary" href="/admin/content/{{ e.id }}/edit">Edit<span class="ea-sr"> {{ e.title or 'Untitled' }}</span></a>
+    <a class="ea-btn" href="/admin/content/{{ e.id }}/preview" target="_blank" rel="noopener">Preview<span class="ea-sr"> {{ e.title or 'Untitled' }} (opens in a new tab)</span></a>
+    {% if e.status == 'published' and e.url %}<a class="ea-btn" href="{{ e.url }}" target="_blank" rel="noopener">View live<span class="ea-sr"> {{ e.title or 'Untitled' }} (opens in a new tab)</span></a>{% endif %}
+  </div>
+</li>
+{%- endmacro -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Content · private admin · rei by Rei</title>
+<link rel="stylesheet" href="/static/editorial-admin.css">
+
+</head>
+<body class="ea-body">
+<a class="ea-skip" href="#main">Skip to content</a>
+<header class="ea-top">
+  <a class="ea-brand" href="/admin" aria-label="Admin home"><img src="/static/rei-logo.webp" alt="" width="26" height="26"><span>rei by Rei · private admin</span></a>
+  <nav class="ea-nav" aria-label="Admin">
+    <a href="/admin">Guest list</a>
+    <a href="/admin/content" aria-current="page">Content</a>
+    <a href="/you">You</a>
+  </nav>
+</header>
+<main id="main" class="ea-main">
+  <div class="ea-titlebar">
+    <div>
+      <h1 class="ea-h1">Content</h1>
+      <p class="ea-lede">Stories for The World and videos for Rei TV. Drafts stay private until you publish them.</p>
+    </div>
+    <div class="ea-titlebar-actions">
+      <a class="ea-btn ea-btn-primary" href="/admin/content/new?kind=world">+ New story</a>
+      <a class="ea-btn ea-btn-primary" href="/admin/content/new?kind=tv">+ New video</a>
+      <a class="ea-btn" id="channels-link" href="/admin/content/channels">Channels</a>
+      <a class="ea-btn" id="tv-preview-link" href="/admin/content/tv-preview" target="_blank" rel="noopener">Preview all on TV<span class="ea-sr"> (opens in a new tab)</span></a>
+    </div>
+  </div>
+
+  {% if message %}<p class="ea-notice" role="status">{{ message }}</p>{% endif %}
+
+  {% if not items %}
+  <section class="ea-empty" aria-labelledby="empty-title">
+    <h2 id="empty-title">Nothing here yet</h2>
+    <p>No stories or videos have been added. The public <a href="/world" target="_blank" rel="noopener">World</a> and <a href="/tv" target="_blank" rel="noopener">Rei TV</a> pages are empty too, and will stay that way until you add something and publish it.</p>
+    <div class="ea-empty-actions">
+      <a class="ea-btn ea-btn-primary" href="/admin/content/new?kind=world">Write the first story</a>
+      <a class="ea-btn ea-btn-primary" href="/admin/content/new?kind=tv">Add the first video</a>
+    </div>
+  </section>
+  {% else %}
+  <p class="ea-counts" id="counts"><strong>{{ drafts|length }}</strong> {{ 'draft' if drafts|length == 1 else 'drafts' }} · <strong>{{ live|length }}</strong> published</p>
+
+  <div class="ea-filters" id="filters" role="search" hidden>
+    <label class="ea-field-inline"><span>Find</span><input type="search" id="filter-q" placeholder="Title, channel or address" autocomplete="off"></label>
+    <label class="ea-field-inline"><span>Show</span>
+      <select id="filter-kind"><option value="">Stories and videos</option><option value="world">Stories only</option><option value="tv">Videos only</option></select>
+    </label>
+  </div>
+  <p class="ea-sr" id="filter-status" role="status" aria-live="polite"></p>
+
+  <section class="ea-group" aria-labelledby="drafts-h" data-group="draft"{% if not drafts %} hidden{% endif %}>
+    <h2 class="ea-h2" id="drafts-h">Drafts <span class="ea-count">{{ drafts|length }}</span></h2>
+    <p class="ea-help">Private. Not on the public site.</p>
+    <ul class="ea-list">{% for e in drafts %}{{ row(e) }}{% endfor %}</ul>
+    <p class="ea-none" hidden>No drafts match.</p>
+  </section>
+
+  <section class="ea-group" aria-labelledby="live-h" data-group="published"{% if not live %} hidden{% endif %}>
+    <h2 class="ea-h2" id="live-h">Published <span class="ea-count">{{ live|length }}</span></h2>
+    <p class="ea-help">Visible to everyone.</p>
+    <ul class="ea-list">{% for e in live %}{{ row(e) }}{% endfor %}</ul>
+    <p class="ea-none" hidden>No published items match.</p>
+  </section>
+  {% if not live %}<p class="ea-note">Nothing is published yet, so the public <a href="/world" target="_blank" rel="noopener">World</a> and <a href="/tv" target="_blank" rel="noopener">Rei TV</a> pages show no entries.</p>{% endif %}
+  <p class="ea-none ea-none-all" id="none-all" hidden>Nothing matches. Clear the search to see everything.</p>
+  {% endif %}
+</main>
+<script src="/static/editorial-admin.js" defer></script>
+</body>
+</html>

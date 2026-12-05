@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>rei · your invitation</title><link rel="stylesheet" href="/static/style.css?v=compact-20261021"><link rel="stylesheet" href="/static/invitation-card.css?v=copy-20261031"></head><body>
+{% with show_nav=true,current='garden' %}{% include '_header.html' %}{% endwith %}
+<main class="invitation-shell has-nav">
+{% if event %}<article class="invitation-card">{% if event.state == 'closed' %}<p class="lbl">night closed</p>{% endif %}<h1>{{ event.name }}</h1>{% if event.state == 'closed' %}<p class="q">the room has emptied into the city.</p>{% endif %}<dl><div><dt>name</dt><dd>{{ person.name }}</dd></div><div><dt>when</dt><dd>{{ date }}</dd></div><div><dt>where</dt><dd>{% include 'ui/event-location.html' %}</dd></div></dl></article><div class="invitation-actions">{% if event.state != 'closed' %}<a class="button secondary" href="/calendar/{{ event.slug }}.ics">calendar</a>{% endif %}<a class="button" href="/garden/{{ event.slug }}">the garden</a></div>
+{% else %}<h1 class="q">this invitation isn't here.</h1><p class="center">Open the garden to find your night and confirm your place.</p><a class="button" href="/garden">open the garden</a>{% endif %}
+</main></body></html>

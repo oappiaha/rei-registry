@@ -1,0 +1,10 @@
+[Unit]
+Description=AW26 flyer Friday November13 10AM New York
+[Timer]
+OnCalendar=2026-11-13 10:0/5:00 America/New_York
+OnCalendar=2026-11-13 11:00:00 America/New_York
+AccuracySec=1s
+Persistent=true
+Unit=rei-world-attendees@flyer.service
+[Install]
+WantedBy=timers.target

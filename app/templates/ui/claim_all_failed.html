@@ -1,0 +1,13 @@
+
+<h1 class="q">one more check.</h1>
+<p class="lead">We couldn't confirm order {{ order.order_id }}. No Rei's were claimed.</p>
+<ul class="rows claim-list">
+{% for unit, ok in items %}<li class="row{% if not ok %} flagged{% endif %}">
+<img src="{{ unit.colorway.photo_path }}" alt="">
+<div class="body"><p class="r1"><a href="/{{ unit.chip_id }}">{{ rei_name(unit) }}</a></p>
+<p class="r2">{{ 'passed its check · not claimed' if ok else 'needs another check · not claimed' }}</p></div>
+</li>{% endfor %}
+</ul>
+{% if skipped %}<p class="small">{{ skipped }} {{ 'Rei' if skipped == 1 else "Rei's" }} assigned after you started {{ 'was' if skipped == 1 else 'were' }} not part of this confirmation.</p>{% endif %}
+<p class="small">Return to You to try again or claim individually.</p>
+<a class="button wide secondary claim-back" href="/you">back to You</a>

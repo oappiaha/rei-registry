@@ -1,0 +1,12 @@
+
+<div class="entry-card entry-door">
+<img class="wreath" src="/static/rei-logo.webp" alt="" width="549" height="514">
+<h1 class="q">come in.</h1><p>Continue only if you requested this link.</p>
+<form action="/session" method="post" id="confirm">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="token" id="token">
+<button class="button wide" id="continue" type="submit" disabled data-busy="coming in…">enter</button>
+</form><div id="missing" class="notice" hidden><p>This link is unavailable.</p><p class="links"><a href="/invite">Request an invitation.</a></p><p class="links"><a href="/join">Create an account.</a></p><p class="links"><a href="/login">Already joined? Sign in.</a></p></div>
+<noscript><p class="notice">Enable JavaScript to use your sign-in link.</p></noscript>
+
+</div>
+<script src="/static/entry-garden.js?v=copy-20261031" defer></script>

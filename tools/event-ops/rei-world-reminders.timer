@@ -1,0 +1,10 @@
+[Unit]
+Description=Pending invitation reminders starting Monday November 9 at 8 AM New York
+[Timer]
+OnCalendar=2026-11-09 08..23:0/5:00 America/New_York
+OnCalendar=2026-11-10..13 *:0/5:00 America/New_York
+AccuracySec=1s
+Persistent=true
+Unit=rei-world-reminders.service
+[Install]
+WantedBy=timers.target

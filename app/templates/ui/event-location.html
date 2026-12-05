@@ -1,0 +1,6 @@
+{% if stacked_location and event.venue_announced and event.private_location %}
+<a class="venue-map venue-stack" href="https://www.google.com/maps/search/?api=1&amp;query={{ event.private_location|urlencode }}" target="_blank" rel="noopener noreferrer" aria-label="{{ event.public_location }} — view on Google Maps (opens in a new tab)">
+{% if event.private_venue %}<span class="venue-name">{{ event.private_venue }}</span>{% endif %}
+{% set address = event.private_location.split(',', 1) %}<span>{{ address[0] }}</span>{% if address|length > 1 %}<span>{{ address[1]|trim }}</span>{% endif %}
+</a>
+{% else %}{% if event.venue_announced and event.private_location %}<a class="venue-map" href="https://www.google.com/maps/search/?api=1&amp;query={{ event.private_location|urlencode }}" target="_blank" rel="noopener noreferrer" aria-label="{{ event.public_location }} — view on Google Maps (opens in a new tab)">{{ event.public_location }}</a>{% else %}{{ event.public_location }}{% endif %}{% endif %}

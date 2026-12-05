@@ -1,0 +1,25 @@
+{
+  "license": "CC BY 4.0",
+  "source": "https://download.geonames.org/export/dump/",
+  "counts": {
+    "cities": 237247,
+    "names": 1142787
+  },
+  "labels": 34281,
+  "inputs": {
+    "cities500.zip": "b8b2890c374ac8871b33e6ddaa0f7714f383fb394c31555fc53d3f34a05597c6",
+    "countryInfo.txt": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04",
+    "admin1CodesASCII.txt": "2e4867f5397acb056ea26377601b57af37cb4c81399770225018e9e439e91ad3",
+    "admin2Codes.txt": "6dac23d72035181f6cbbdfaeb80c6b73cbecffccf9148734e45c4a8540e3c978"
+  },
+  "outputs": {
+    "app/data/cities.sqlite": {
+      "bytes": 60325888,
+      "sha256": "5d9bc7eaeeb9fee6183400e8894e5c8fb938f69664ea0701ab048ec8a1ec048e"
+    },
+    "app/static/geo/world-cities.json": {
+      "bytes": 1321796,
+      "sha256": "7fe145f4e5c123c30725c10983fdcee8eaedb1f83dfd85e4bec0b7ee47cfa547"
+    }
+  }
+}

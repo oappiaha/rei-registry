@@ -1,0 +1,8 @@
+.invitation-shell{max-width:560px;padding-top:clamp(24px,6vw,64px)}
+.invitation-card{border:1px solid var(--ink);padding:clamp(24px,5vw,40px);text-align:center}
+.invitation-mark{width:44px;height:44px;object-fit:contain;margin:0 auto 24px}
+.invitation-card h1{font-family:var(--label);font-size:24px;font-weight:500;line-height:1.3;margin:12px 0 24px;text-transform:lowercase}
+.invitation-card .q{margin:12px auto 24px}.invitation-card dl{margin:24px 0}.invitation-card .small{margin-bottom:0}
+.invitation-actions{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}.invitation-actions a{flex:1;min-width:180px}
+/* Review 2026-10-31: the night keeps its written name (The Garden). */
+.invitation-card h1{text-transform:none}

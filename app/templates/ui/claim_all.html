@@ -1,0 +1,20 @@
+
+<h1 class="q">{{ 'this one is yours. say so.' if ready|length == 1 else 'these are yours. say so.' }}</h1>
+
+<h2 class="lbl claim-count">order {{ order.order_id }} · {{ ready|length }} to confirm</h2>
+<ul class="rows claim-list">
+{% for unit, purchase in ready %}<li class="row">
+<a class="bag-image" href="/{{ unit.chip_id }}" aria-label="{{ rei_name(unit) }}"><img src="{{ unit.colorway.photo_path }}" alt=""></a>
+<div class="body"><p class="r1"><a href="/{{ unit.chip_id }}">{{ rei_name(unit) }}</a></p>
+</div>
+</li>{% endfor %}
+</ul>
+{% if waiting %}<p class="small claim-waiting">{{ waiting }} {{ 'item is' if waiting == 1 else 'items are' }} still being prepared and not included here.</p>{% endif %}
+<p id="missing" class="notice" hidden role="alert">This claim link is unavailable or has expired. Nothing was claimed. Start again from <a href="/you">You</a>.</p>
+<form action="/claim-all/{{ order.id }}" method="post" id="confirm" class="claim-all claim-confirm">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="token" id="token">
+{% if person.email_proven_at %}{% include 'ui/claim-city.html' %}{% endif %}
+<button class="button wide" id="continue" type="submit" disabled>confirm my {{ 'Rei' if ready|length == 1 else "Rei's" }}</button></form>
+
+<p class="links"><a href="/you">back</a></p>
+<noscript><p class="notice">Enable JavaScript to confirm your Rei's.</p></noscript>

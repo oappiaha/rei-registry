@@ -1,0 +1,19 @@
+{#- Default /login is the signed-out welcome (ui/welcome.html). The passwordless sign-in stays here for
+    /login?signin=1, and every claim-card login (?card=…) keeps it exactly as before. -#}
+{%- if claim_card or 'signin' in request.query_params or 'card' in request.query_params %}
+<div class="entry-card entry-door">
+{% if claim_card or 'card' in request.query_params %}<img class="wreath" src="/static/rei-logo.webp" alt="" width="549" height="514">{% endif %}{# normal sign-in shows the site header's wreath instead #}
+<h1 class="q">{% if claim_card %}Your Rei is waiting.{% else %}welcome back.{% endif %}</h1>
+{% if claim_card %}<p class="small">Sign in with the email you used at checkout.</p>{% endif %}
+<form action="/login" method="post" data-entry-form>
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% if claim_card %}<input type="hidden" name="card" value="{{ claim_card }}">{% endif %}
+<label for="email">email</label><input id="email" name="email" type="email" maxlength="320" required autocomplete="email" aria-describedby="email-note">
+<button class="button wide" type="submit" data-busy="sending your link…">send me the link</button></form>
+<p class="small" id="email-note">{% if claim_card %}We’ll email you a sign-in link.{% else %}no password. your email is the key.{% endif %}</p>
+{% if not claim_card %}<p class="links"><a href="/login"><span aria-hidden="true">&larr;</span>&nbsp;back</a><a href="/join">create an account</a></p>{% endif %}
+</div>
+<script src="/static/entry-garden.js?v=copy-20261031" defer></script>
+{%- else %}
+{% include 'ui/welcome.html' %}
+{%- endif %}

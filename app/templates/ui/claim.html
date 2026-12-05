@@ -1,0 +1,11 @@
+
+<h1 class="q">this one is yours. say so.</h1>
+
+<p id="missing" class="notice" hidden role="alert">This claim link is unavailable or has expired. Nothing was claimed. Start again from <a href="/you">You</a>.</p>
+<form action="/claim/{{ purchase_id }}" method="post" id="confirm" class="claim-confirm">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="token" id="token">
+{% if claim_available %}{% include 'ui/claim-city.html' %}{% endif %}
+<button class="button wide" id="continue" type="submit" disabled>confirm my Rei</button></form>
+
+<p class="links"><a href="/you">back to You</a></p>
+<noscript><p class="notice">Enable JavaScript to confirm your Rei.</p></noscript>

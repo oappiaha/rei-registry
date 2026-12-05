@@ -1,0 +1,63 @@
+
+{% set guide = member and colors and event.state != 'closed' %}
+<div class="garden-intro"{% if member %} data-member{% endif %}>
+<div class="head garden-head"><h1 class="t" id="garden-title" tabindex="-1">{{ event.name }}</h1></div>
+<div class="garden-event-details"><p class="lbl garden-event-date">{{ date.split(' · ')[0] }}</p><p class="garden-event-location">{% with stacked_location=true %}{% include 'ui/event-location.html' %}{% endwith %}</p></div>
+{% if event.state == 'closed' %}<p class="voice-line">the room has emptied into the city.</p>
+{% elif not colors %}<p class="voice-line">the Rei's are on their way to the room.</p>
+{% endif %}
+{% if colors and event.state != "closed" %}<p class="small price-note">Exclusive pop-up prices.</p>{% endif %}
+{% if (member and event.state != 'closed') or guide %}<p class="evt-links garden-links">{% if member and event.state != 'closed' %}<a class="evt-link" href="/invitation/{{ event.slug|urlencode }}">invitation</a><a class="evt-link" href="/calendar/{{ event.slug|urlencode }}.ics">add to calendar</a>{% endif %}{% if guide %}<button class="evt-link guide-replay" type="button" data-guide-open hidden>how it works</button>{% endif %}</p>{% endif %}
+</div>
+<div class="garden-layout">
+<aside class="garden-rail" aria-label="this night">
+{% if event.state == 'closed' %}<div class="evt"><p class="e1">night closed</p><p class="e3">Your saved pulls are still in you.</p></div>
+{% elif member %}
+{% elif can_rsvp %}<div class="evt"><form action="/garden/{{ event.slug }}/rsvp" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button wide" type="submit" data-busy="joining…">i'm in</button></form><p class="e3">{% if colors %}join this night to save your pulls.{% else %}join now. save pulls when the Rei's arrive.{% endif %}</p></div>
+{% else %}<div class="evt"><p class="e3">Invitations are closed for this night.</p></div>{% endif %}
+{% if selected %}<div class="rail-pulls"><h2 class="lbl">your pulls</h2><ul class="rail-list">{% for color in colors if color.id in selected %}<li><a href="/v/{{ color.slug }}"><img src="{{ color.photo_path }}" alt="" width="40" height="40" loading="lazy"><span class="rail-name">{{ color.public_name }}</span><svg class="dot" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5" fill="{{ color.hex }}"/></svg></a></li>{% endfor %}</ul></div>
+{% elif member and colors and event.state != 'closed' %}<div class="rail-pulls"><h2 class="lbl">your pulls</h2><p class="empty">none yet.</p></div>{% endif %}
+</aside>
+<div class="collection">
+{% for color in colors %}{% set saved = color.id in selected %}{% set rei = color.style.name ~ ' ' ~ color.name %}{% set n = counts.get(color.id, 0) %}<article class="rei-card{% if saved %} pulled{% endif %}">
+<a class="rei-link" href="/v/{{ color.slug }}"><img src="{{ color.photo_path }}" alt="{{ color.style.name }} in {{ color.name }}" loading="lazy"><h2>{{ color.public_name }}</h2></a>
+<p class="label count">{{ n }} {{ 'pull' if n == 1 else 'pulls' }}{% if saved %}<span class="yours"> · your pull</span>{% endif %}</p>
+{% if saved or (member and event.state != 'closed') %}
+<form action="/garden/{{ event.slug }}/pulls/{{ color.slug }}" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="selected" value="{{ 'no' if saved else 'yes' }}">
+<button class="pull{% if saved %} on{% endif %}" type="submit" aria-pressed="{{ 'true' if saved else 'false' }}" aria-label="{{ 'remove' if saved else 'save' }} {{ rei }} pull"><span aria-hidden="true">✦</span><span class="sr">{{ 'pulled · remove' if saved else 'save pull' }}</span></button></form>
+{% elif member %}
+<button class="pull" type="button" disabled aria-pressed="false" aria-label="{{ rei }} · this night is closed, new pulls can't be saved"><span aria-hidden="true">✦</span><span class="sr">night closed</span></button>
+{% elif can_rsvp %}
+<form action="/garden/{{ event.slug }}/rsvp" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<button class="pull gate" type="submit" aria-label="i'm in · join this night, then save {{ rei }}"><span aria-hidden="true">✦</span><span class="sr">join this night to save</span></button></form>
+{% else %}
+<button class="pull" type="button" disabled aria-label="{{ rei }} · invitations are closed for this night"><span aria-hidden="true">✦</span><span class="sr">invitations closed</span></button>
+{% endif %}</article>{% else %}{% if event.state == 'closed' %}<p class="empty">no Rei's were set out for this night.</p>
+{% else %}<div class="coming-soon"><p class="lbl">coming soon</p><p class="small">this night's Rei's appear here once they're set out.</p></div>{% endif %}{% endfor %}
+</div>
+</div>
+<p class="sr" id="garden-status" role="status" aria-live="polite"></p>
+{% if guide %}{# Optional first-visit guide. Opened only by entry-garden.js; without JavaScript the Garden is unchanged. #}
+<dialog class="guide" id="garden-guide" aria-labelledby="guide-h" data-guide="garden-v1">
+<div class="guide-spotlight" aria-hidden="true"></div>
+<div class="guide-pointer" aria-hidden="true"></div>
+<div class="guide-panel">
+<p class="lbl guide-label" id="guide-h">how it works</p>
+<div class="guide-steps" aria-live="polite">
+<section class="guide-step" data-guide-step data-guide-target=".rei-card .rei-link img"><h2 class="guide-title">Explore</h2><p>This is a rei — a bag. Tap it to see more.</p></section>
+<section class="guide-step" data-guide-step data-guide-target=".rei-card .pull" hidden><h2 class="guide-title">Pull</h2><p>Tap <span aria-hidden="true">✦</span><span class="sr">the star</span> to save a bag. Tap again to remove.</p></section>
+<section class="guide-step" data-guide-step data-guide-target=".registry-nav a[href='/you']" hidden><h2 class="guide-title">Your Rei's</h2><p>Find your saved pulls in You.</p></section>
+</div>
+<p class="guide-hint">Close to try it.</p>
+<p class="guide-progress sr" aria-live="polite"></p>
+<p class="guide-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></p>
+<div class="guide-actions">
+<button class="button secondary sm" type="button" data-guide-skip>skip</button>
+<button class="button sm" type="button" data-guide-next>next</button>
+<button class="button sm" type="button" data-guide-done hidden>done</button>
+</div>
+</div>
+</dialog>{% endif %}
+<script src="/static/garden-pulls.js?v=motion-20261031" defer></script>
+<script src="/static/entry-garden.js?v=motion-20261031" defer></script>

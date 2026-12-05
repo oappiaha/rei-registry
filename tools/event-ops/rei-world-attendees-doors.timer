@@ -1,0 +1,10 @@
+[Unit]
+Description=AW26 directions Friday November13 5PM New York
+[Timer]
+OnCalendar=2026-11-13 17:0/5:00 America/New_York
+OnCalendar=2026-11-13 18:00:00 America/New_York
+AccuracySec=1s
+Persistent=true
+Unit=rei-world-attendees@doors.service
+[Install]
+WantedBy=timers.target

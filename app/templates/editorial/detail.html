@@ -1,0 +1,86 @@
+{# Public story (/world/{slug}) and watch page (/tv/{slug}). Context: section, entry, preview, is_admin, viewer, canonical_url.
+   Body text is autoescaped and only split into paragraphs; it is never marked safe. #}
+{% set entry = entry or {} %}
+{% set section = section|default(entry.kind or 'world') %}
+{% set is_tv = section == 'tv' %}
+{% set title = entry.title or entry.slug or 'Untitled' %}
+{% set gallery = entry.gallery or [] %}
+{% set months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+{% set iso = entry.published_at or '' %}
+{% set stamp = (iso[8:10]|int ~ ' ' ~ months[iso[5:7]|int - 1] ~ ' ' ~ iso[0:4]) if iso|length >= 10 and iso[4] == '-' and iso[5:7]|int in range(1, 13) else '' %}
+{% set paragraphs = (entry.body or '').replace('\r\n', '\n').replace('\r', '\n').split('\n\n') %}
+{% set provider = {'youtube': 'YouTube', 'vimeo': 'Vimeo'}.get(entry.video_provider, '') %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{% if preview %}<meta name="robots" content="noindex, nofollow">{% endif %}
+<title>rei · {{ title|lower }}</title>
+{% if entry.summary %}<meta name="description" content="{{ entry.summary }}">{% endif %}
+{% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}"><meta property="og:url" content="{{ canonical_url }}">{% endif %}
+<meta property="og:title" content="{{ title }}"><meta property="og:type" content="{{ 'video.other' if is_tv else 'article' }}">
+{% if entry.summary %}<meta property="og:description" content="{{ entry.summary }}">{% endif %}
+{% if entry.cover_og_url %}<meta property="og:image" content="{{ entry.cover_og_url }}">{% endif %}
+<link rel="icon" href="/static/rei-logo.webp">
+<link rel="stylesheet" href="/static/style.css?v=compact-20261021">
+<link rel="stylesheet" href="/static/storefront-header.css?v=shared-header-20261205">
+<link rel="stylesheet" href="/static/motion.css?v=viewport-tabs-20261205-v2"><script src="/static/motion.js?v=viewport-tabs-20261205-v2"></script><link rel="expect" href="#motion-ready" blocking="render">
+<link rel="stylesheet" href="/static/editorial.css?v=wtv-20261123"><script src="/static/editorial.js?v=wtv-20261123" defer></script>
+</head>
+<body>
+{% with show_nav=true, current='world', storefront_header=true, store_current=('tv' if is_tv else 'journal'), viewer=viewer|default(none) %}{% include '_header.html' %}{% endwith %}
+<main class="ed ed-detail ed-{{ section }} has-nav" id="main">
+{% if preview %}<p class="ed-preview" role="status">preview · saved version{% if entry.status != 'published' %} · draft, only you can see this{% endif %}</p>{% endif %}
+
+<nav class="ed-crumb" aria-label="breadcrumb"><a href="{{ '/tv' if is_tv else '/journal' if journal|default(false) else '/world' }}">← {{ 'rei tv' if is_tv else 'journal' if journal|default(false) else 'the world' }}</a></nav>
+
+{% if is_tv or entry.embed_url %}
+<section class="ed-stage" aria-label="video">
+<div class="ed-player{% if not entry.cover_url %} is-blank{% endif %}" data-player{% if entry.embed_url %} data-embed="{{ entry.embed_url }}" data-title="{{ title }}"{% endif %}>
+{% if entry.cover_url %}<img class="ed-poster" src="{{ entry.cover_url }}" alt="{{ entry.cover_alt or '' }}" width="1600" height="900" fetchpriority="high" decoding="async">{% endif %}
+{% if entry.embed_url %}
+<button class="ed-play" type="button" data-play aria-label="Play {{ title }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><span>play</span></button>
+{% else %}<p class="ed-unavailable">{{ 'No video is attached to this film yet.' if not entry.video_url else 'This video can’t be played here.' }}</p>{% endif %}
+</div>
+<p class="sr" role="status" aria-live="polite" data-player-status></p>
+</section>
+{% endif %}
+
+<header class="ed-head">
+<p class="ed-label">{% if is_tv and entry.channel %}<a href="/tv?channel={{ entry.channel|urlencode }}">{{ entry.channel_label or entry.channel }}</a> · {% endif %}{{ entry.season or '' }}{% if stamp %}{{ ' · ' if entry.season else '' }}{{ stamp }}{% endif %}</p>
+<h1 class="ed-story-title">{{ title }}</h1>
+{% if entry.summary %}<p class="ed-lede">{{ entry.summary }}</p>{% endif %}
+{% if entry.author %}<p class="ed-label">{{ entry.author }}</p>{% endif %}
+</header>
+
+{% if not is_tv and entry.cover_url and not entry.embed_url %}
+<figure class="ed-hero"><img src="{{ entry.cover_url }}" alt="{{ entry.cover_alt or '' }}" width="1800" height="1200" fetchpriority="high" decoding="async"></figure>
+{% endif %}
+
+{% set has_body = namespace(v=false) %}{% for p in paragraphs if p|trim %}{% set has_body.v = true %}{% endfor %}
+{% if has_body.v %}<div class="ed-body">{% for p in paragraphs if p|trim %}<p>{{ p|trim }}</p>{% endfor %}</div>{% endif %}
+
+{% if entry.video_url %}<p class="ed-source"><a class="ed-text-link" href="{{ entry.video_url }}" rel="noopener noreferrer">watch on {{ provider or 'the original site' }} ↗</a></p>{% endif %}
+
+{% if gallery %}
+<section class="ed-gallery" aria-label="gallery" data-gallery>
+<ul>{% for g in gallery %}<li><a href="{{ g.url }}" data-shot data-alt="{{ g.alt or '' }}" aria-label="Open image {{ loop.index }} of {{ gallery|length }}{% if g.alt %}: {{ g.alt }}{% endif %}"><img src="{{ g.url }}" alt="{{ g.alt or '' }}" loading="lazy" decoding="async"></a></li>{% endfor %}</ul>
+</section>
+<dialog class="ed-lightbox" data-lightbox aria-label="gallery viewer">
+<div class="ed-lb-bar"><span class="ed-lb-count" data-lb-count aria-live="polite"></span><button type="button" data-lb-close>close</button></div>
+<figure><img alt="" data-lb-img><figcaption data-lb-cap></figcaption></figure>
+<button type="button" class="ed-lb-nav is-prev" data-lb-prev aria-label="previous image">←</button>
+<button type="button" class="ed-lb-nav is-next" data-lb-next aria-label="next image">→</button>
+</dialog>
+{% endif %}
+
+<footer class="ed-foot">
+{% if canonical_url and not preview %}<button class="ed-text-link" type="button" data-copy="{{ canonical_url }}" hidden>copy link</button><span class="sr" role="status" aria-live="polite" data-copy-status></span>{% endif %}
+{% if is_admin and entry.id %}<a class="ed-text-link" href="/admin/content/{{ entry.id }}/edit">edit</a>{% endif %}
+</footer>
+
+
+<i id="motion-ready" hidden></i>
+</main>
+</body>
+</html>

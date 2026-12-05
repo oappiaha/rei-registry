@@ -1,0 +1,95 @@
+{#- Admin channel editor. Context: channel ({key,label,number,tagline,color,version}), is_new, form_action, csrf, errors (dict), error, message. Every key is optional.
+    The key and the number are made by the server, so neither is a field. -#}
+{%- set c = channel or {} -%}
+{%- set errs = errors or {} -%}
+{%- set saved = (not is_new) if is_new is defined else (c.key is defined and c.key) -%}
+{%- set action_url = form_action or ('/admin/content/channels/' ~ c.key if saved else '/admin/content/channels/new') -%}
+{%- set color = c.color or '#9a9c9a' -%}
+{%- set labels = {'label': 'Name', 'tagline': 'Tagline', 'color': 'Color', 'version': 'Version'} -%}
+{%- macro ferr(name) -%}{% if errs[name] %}<p class="ea-error" id="err-{{ name }}">{{ errs[name] }}</p>{% endif %}{%- endmacro -%}
+{%- macro described(name, hint=True) -%}{% if errs[name] %} aria-invalid="true" aria-describedby="err-{{ name }}{% if hint %} hint-{{ name }}{% endif %}"{% elif hint %} aria-describedby="hint-{{ name }}"{% endif %}{%- endmacro -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ (c.label or 'Untitled') if saved else 'New channel' }} · Channels · rei by Rei</title>
+<link rel="stylesheet" href="/static/editorial-admin.css">
+</head>
+<body class="ea-body">
+<a class="ea-skip" href="#main">Skip to content</a>
+<header class="ea-top">
+  <a class="ea-brand" href="/admin" aria-label="Admin home"><img src="/static/rei-logo.webp" alt="" width="26" height="26"><span>rei by Rei · private admin</span></a>
+  <nav class="ea-nav" aria-label="Admin">
+    <a href="/admin">Guest list</a>
+    <a href="/admin/content" aria-current="page">Content</a>
+    <a href="/you">You</a>
+  </nav>
+</header>
+<main id="main" class="ea-main ea-main-edit ea-main-narrow">
+  <p class="ea-crumb"><a href="/admin/content/channels">← All channels</a></p>
+  <div class="ea-titlebar">
+    <div>
+      <h1 class="ea-h1" id="page-title">{% if saved %}{{ c.label or 'Untitled' }}{% else %}New channel{% endif %}</h1>
+      <p class="ea-statusline">
+        {% if saved %}<span class="ea-badge is-published">Channel {{ '%02d'|format(c.number|int) }}</span>
+        <a href="/tv?channel={{ c.number|int }}" target="_blank" rel="noopener">Watch on Rei TV<span class="ea-sr"> (opens in a new tab)</span></a>
+        {% else %}<span class="ea-badge is-new">New</span><span>The number is given when you save.</span>{% endif %}
+      </p>
+    </div>
+  </div>
+
+  {% if message %}<p class="ea-notice" role="status">{{ message }}</p>{% endif %}
+  {% if error or errs %}
+  <div class="ea-alert" role="alert" id="form-error" tabindex="-1">
+    <p><strong>{{ error or 'Please fix the items below. Nothing was saved.' }}</strong></p>
+    {% if saved and errs.version %}
+    <p>Another tab saved a newer version. Your edits are kept below. <a href="/admin/content/channels/{{ c.key }}/edit">Reload the latest version</a> before saving again.</p>
+    {% endif %}
+    {% if errs %}<ul>{% for k, v in errs.items() %}<li>{% if k in ['label', 'tagline', 'color'] %}<a href="#f-{{ k }}">{{ labels.get(k, k) }}</a>{% else %}{{ labels.get(k, k) }}{% endif %}: {{ v }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% endif %}
+
+  <form id="channel-form" class="ea-form" method="post" action="{{ action_url }}" data-saved="{{ 'yes' if saved else 'no' }}">
+    <input type="hidden" name="csrf" value="{{ csrf or '' }}">
+    <input type="hidden" name="version" value="{{ c.version or 0 }}">
+    <section class="ea-card" aria-labelledby="h-channel">
+      <h2 class="ea-h2" id="h-channel">The channel</h2>
+      <div class="ea-field">
+        <label for="f-label">Name</label>
+        <input type="text" name="label" id="f-label" value="{{ c.label or '' }}" maxlength="60" required autocomplete="off"{{ described('label') }}>
+        <p class="ea-hint" id="hint-label">{% if saved %}Renaming keeps its links and films.{% else %}Shown on Rei TV and in the video editor.{% endif %}</p>
+        {{ ferr('label') }}
+      </div>
+      <div class="ea-field">
+        <label for="f-tagline">Tagline <span class="ea-opt">optional</span></label>
+        <input type="text" name="tagline" id="f-tagline" value="{{ c.tagline or '' }}" maxlength="160" autocomplete="off"{{ described('tagline', False) }}>
+        {{ ferr('tagline') }}
+      </div>
+      <div class="ea-field ea-field-narrow">
+        <label for="f-color">Color <span class="ea-opt">optional</span></label>
+        <div class="ea-colorrow">
+          <input type="text" name="color" id="f-color" value="{{ color }}" maxlength="7" pattern="#[0-9a-fA-F]{6}" placeholder="#9a9c9a" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text"{{ described('color') }}>
+          <input type="color" id="f-color-pick" value="{{ color if color|length == 7 else '#9a9c9a' }}" aria-label="Pick a color" hidden>
+        </div>
+        <p class="ea-hint" id="hint-color">Six digits, like #9a9c9a.</p>
+        {{ ferr('color') }}
+      </div>
+    </section>
+    <p class="ea-hint ea-chhelp">An empty channel is off air until a film on it is published.</p>
+
+    <div class="ea-actions" id="actions">
+      <div class="ea-actions-inner">
+        <p class="ea-actions-msg" id="actions-msg" role="status" aria-live="polite">{% if saved %}Changes show on Rei TV right away.{% else %}New. Save to add it to Rei TV.{% endif %}</p>
+        <div class="ea-actions-btns">
+          <button type="submit" class="ea-btn ea-btn-primary" id="btn-save">{{ 'Save changes' if saved else 'Add channel' }}</button>
+        </div>
+        <div class="ea-progress" id="progress" role="status" aria-live="polite" hidden><span class="ea-bar" aria-hidden="true"></span><span id="progress-text">Saving…</span></div>
+      </div>
+    </div>
+  </form>
+</main>
+<script src="/static/editorial-admin.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+/* Walkthrough Atlas: pale geography, inset legend and compact vertical controls. */
+body:has(.mode-atlas){height:100svh;overflow:hidden}
+body:has(.mode-atlas)>.site-head{height:0;min-height:0;padding:0;border:0}
+body:has(.mode-atlas)>.site-head>.brand{display:none}
+main.product-shell.destination.mode-atlas{position:fixed;inset:0 0 calc(var(--nav-h) + env(safe-area-inset-bottom));max-width:none;width:auto;margin:0;padding:0;overflow:hidden}
+.atlas,.atlas-stage{position:relative;width:100%;height:100%;margin:0}
+.atlas-globe{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+.atlas-globe.is-dragging{cursor:grabbing}
+.atlas-label{position:absolute;z-index:1;top:calc(14px + env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));right:64px;pointer-events:none;text-align:left;font-family:var(--label);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);line-height:1.6}
+.atlas-controls{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;flex-direction:column;border:1px solid var(--ink);background:#fff}
+.atlas-btn{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-bottom:1px solid var(--line);background:#fff;color:var(--ink);font-family:var(--label);font-size:13px;cursor:pointer;min-height:0;min-width:0}
+.atlas-btn:last-child{border-bottom:0;font-size:11px}
+.atlas-btn:hover{background:var(--soft)}
+.atlas-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.atlas-voice{position:absolute;left:16px;right:16px;bottom:14px;margin:0;text-align:center;font-style:italic;font-size:15px;pointer-events:none}
+.atlas-fallback{text-align:center;padding-top:40vh}
+@media(min-width:700px){.atlas-label{top:24px;left:32px;font-size:11px}.atlas-controls{top:24px;right:32px}.atlas-voice{bottom:22px;font-size:17px}}
+@media(pointer:coarse){.atlas-btn{width:40px;height:40px}}
+
+/* City anchors stay at their projected coordinates, with generous touch targets. */
+.atlas-marker{-webkit-tap-highlight-color:transparent;border-radius:50%;position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;z-index:1}
+.atlas-marker span{width:11px;height:11px;border-radius:50%;background:var(--marker-color);border:1px solid #fff;box-shadow:0 0 0 1px var(--marker-color)}
+.atlas-marker.is-cluster span{min-width:28px;width:auto;max-width:38px;height:28px;padding:0 6px;display:grid;place-items:center;background:var(--ink);color:#fff;box-shadow:0 0 0 1px var(--ink);font-family:var(--label);font-size:11px;line-height:1}
+.atlas-marker[aria-expanded="true"] span{box-shadow:0 0 0 1px #fff,0 0 0 3px var(--ink)}
+.atlas-marker:focus-visible{outline:1px solid var(--ink);border-radius:50%}
+.atlas-marker[hidden],.atlas-sample[hidden]{display:none}
+.atlas-sample{position:absolute;z-index:3;bottom:52px;left:50%;transform:translateX(-50%);width:min(340px,calc(100% - 32px));display:flex;align-items:center;gap:12px;padding:14px 34px 14px 14px;background:#fff;border:1px solid var(--ink);text-align:left}
+.atlas-sample img{width:80px;height:80px;object-fit:contain;flex:none}
+.atlas-sample p{margin:0;font-size:14px;line-height:1.4}
+.atlas-sample .atlas-sample-city{font-family:var(--label);font-size:12px;margin-bottom:5px}
+.atlas-sample small{font-size:11px;color:var(--grey)}
+.atlas-sample [data-sample-close]{position:absolute;right:0;top:0;width:36px;height:36px;border:0;background:transparent;font-size:20px;cursor:pointer}
+.atlas-city-pager{display:flex;align-items:center;gap:4px;margin-top:6px}
+.atlas-city-pager[hidden]{display:none}
+.atlas-city-pager button{width:44px;height:36px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;cursor:pointer}
+.atlas-city-pager span{min-width:38px;text-align:center;font-family:var(--label);font-size:11px;letter-spacing:.08em}
+.atlas-city-pager button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+.atlas-controls{z-index:2}
+.atlas-controls .atlas-nyc{font-size:10px;letter-spacing:.03em}
+.atlas-scale{position:absolute;left:16px;bottom:49px;border-bottom:1px solid #555;color:#555;font:10px Arial,sans-serif;line-height:20px;text-align:center;pointer-events:none}
+.atlas-attribution{position:absolute;right:16px;bottom:49px;font:10px Arial,sans-serif;color:#777;text-decoration:underline;text-underline-offset:3px;z-index:2}
+
+/* A quiet count at the true city anchor, regardless of how many bags live there. */
+.atlas-city-picker{position:relative;min-width:64px;display:grid;place-items:center;height:36px}
+.atlas-city-picker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.atlas-city-picker:focus-within{outline:1px solid var(--ink);outline-offset:2px}
+.atlas-group-zoom{padding:6px 0;margin-top:4px;border:0;background:none;font-family:var(--label);font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.atlas-group-zoom[hidden]{display:none}

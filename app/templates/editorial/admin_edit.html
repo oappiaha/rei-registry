@@ -1,0 +1,464 @@
+{#- Admin editor. Context: entry (dict or defaults), channels, csrf, error, errors, is_new, form_action, message. Every key is optional. -#}
+{%- set e = entry or {} -%}
+{%- set errs = errors or {} -%}
+{%- set kind = e.kind if e.kind in ['world', 'tv'] else 'world' -%}
+{%- set saved = (not is_new) if is_new is defined else (e.id is defined and e.id) -%}
+{%- set published = (e.status == 'published') -%}
+{%- set action_url = form_action or ('/admin/content/' ~ e.id if saved else '/admin/content/new') -%}
+{%- set channel_list = channels if channels else [
+  {'key': 'surveillance', 'label': 'Surveillance'}, {'key': 'everywhere-runway', 'label': 'Everywhere Runway'},
+  {'key': 'infomercials', 'label': 'Infomercials'}, {'key': 'breaking-news', 'label': 'Breaking News'},
+  {'key': 'inside-my-rei', 'label': 'Inside My Rei'}, {'key': 'vignettes', 'label': 'The Vignettes'}] -%}
+{%- set gallery = e.gallery or [] -%}
+{%- set role = e.world_role if e.world_role in ['story', 'season'] else 'story' -%}
+{%- set ui = 'tv' if kind == 'tv' else role -%}
+{%- set tape_clips = e.clips or [] -%}
+{%- set is_tape = tape_clips|length > 0 or (e.series and not e.media_id and not e.video_url) -%}
+{%- set media = (e.media or none) if not is_tape else none -%}
+{%- set ff = e.featured_films -%}
+{%- set ff_text = (ff if ff is string else (ff|join(',') if ff else '')) -%}
+{%- set aspects = [('4/5', 'Portrait 4:5'), ('3/4', 'Portrait 3:4'), ('1/1', 'Square 1:1'), ('3/2', 'Landscape 3:2'), ('16/9', 'Wide 16:9')] -%}
+{%- set tt_pages = [('100', 'Page 100 · Index'), ('400', 'Page 400 · Inside My Rei'), ('500', 'Page 500 · The Vignettes'), ('600', 'Page 600 · The World'), ('888', 'Page 888 · Subtitles')] -%}
+{%- set gm = [] -%}
+{%- for g in gallery -%}{%- set _ = gm.append({'alt': g.alt or '', 'caption': g.caption or '', 'aspect': g.aspect or '4/5', 'showQuote': true if (g.showQuote or g.show_quote) else false}) -%}{%- endfor -%}
+{%- set labels = {'media_id': 'Video file', 'world_role': 'World role', 'place': 'Place', 'story_date': 'Date', 'date_label': 'Date as shown', 'quote': 'Quote', 'tape_label': 'Tape label', 'doorway_channel': 'Doorway channel', 'featured_films': 'Featured films', 'gallery_meta': 'Photo details', 'teletext_100': 'Teletext 100', 'teletext_400': 'Teletext 400', 'teletext_500': 'Teletext 500', 'teletext_600': 'Teletext 600', 'teletext_888': 'Teletext 888', 'teletext_bumps': 'Teletext bumps', 'title': 'Title', 'slug': 'Web address', 'summary': 'Summary', 'body': 'Text', 'season': 'Season', 'channel': 'Channel', 'video_url': 'Video link', 'clips': 'Answers', 'series': 'Series', 'cover': 'Cover photo', 'cover_alt': 'Cover description', 'gallery': 'More photos', 'sort_order': 'Order', 'kind': 'Type', 'version': 'Version'} -%}
+{%- macro ferr(name) -%}{% if errs[name] %}<p class="ea-error" id="err-{{ name }}">{{ errs[name] }}</p>{% endif %}{%- endmacro -%}
+{%- macro described(name, hint=True) -%}{% if errs[name] %} aria-invalid="true" aria-describedby="err-{{ name }}{% if hint %} hint-{{ name }}{% endif %}"{% elif hint %} aria-describedby="hint-{{ name }}"{% endif %}{%- endmacro -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ 'New ' ~ ('video' if kind == 'tv' else 'story') if not saved else (e.title or 'Untitled') }} · Content · rei by Rei</title>
+<link rel="stylesheet" href="/static/editorial-admin.css">
+
+</head>
+<body class="ea-body">
+<a class="ea-skip" href="#main">Skip to content</a>
+<header class="ea-top">
+  <a class="ea-brand" href="/admin" aria-label="Admin home"><img src="/static/rei-logo.webp" alt="" width="26" height="26"><span>rei by Rei · private admin</span></a>
+  <nav class="ea-nav" aria-label="Admin">
+    <a href="/admin">Guest list</a>
+    <a href="/admin/content" aria-current="page">Content</a>
+    <a href="/you">You</a>
+  </nav>
+</header>
+<main id="main" class="ea-main ea-main-edit">
+  <p class="ea-crumb"><a href="/admin/content">← All content</a></p>
+  <div class="ea-titlebar">
+    <div>
+      <h1 class="ea-h1" id="page-title">{% if saved %}{{ e.title or 'Untitled' }}{% else %}{{ 'New video' if kind == 'tv' else 'New story' }}{% endif %}</h1>
+      <p class="ea-statusline">
+        {% if not saved %}<span class="ea-badge is-new">New</span><span>Not saved yet. Nothing is public.</span>
+        {% elif published %}<span class="ea-badge is-published">Published</span><span>Live on the public site.</span>
+        {% else %}<span class="ea-badge is-draft">Draft</span><span>Private. Only you can see this.</span>{% endif %}
+        <span class="ea-badge ea-vchip" id="video-chip" data-ui="tv" hidden></span>
+      </p>
+    </div>
+  </div>
+
+  {% if message %}<p class="ea-notice" role="status">{{ message }}</p>{% endif %}
+  {% if error or errs %}
+  <div class="ea-alert" role="alert" id="form-error" tabindex="-1">
+    <p><strong>{{ error or 'Please fix the items below. Nothing was published.' }}</strong></p>
+    {% if saved and ('reload' in (error or '')|lower or errs.version) %}
+    <p>Someone (or another tab) saved a newer version. Your edits are kept below. Copy anything you need, then <a href="/admin/content/{{ e.id }}/edit">reload the latest version</a> before saving again.</p>
+    {% endif %}
+    {% if errs %}<ul>{% for k, v in errs.items() %}<li><a href="#f-{{ k }}">{{ labels.get(k, k) }}</a>: {{ v }}</li>{% endfor %}</ul>{% endif %}
+    <p class="ea-hint">Your text is kept below. Browsers can’t keep photo choices, so choose any new photos again.</p>
+  </div>
+  {% endif %}
+
+  <form id="editor" class="ea-form" method="post" action="{{ action_url }}" enctype="multipart/form-data" data-saved="{{ 'yes' if saved else 'no' }}" data-status="{{ 'published' if published else 'draft' }}" data-public-url="{{ e.url or '' }}" data-entry-id="{{ e.id or '' }}" data-role="{{ ui }}" data-tape="{{ 'yes' if is_tape else 'no' }}">
+    <input type="hidden" name="csrf" value="{{ csrf or '' }}">
+    <input type="hidden" name="version" value="{{ e.version or 0 }}">
+
+    <div class="ea-grid">
+      <div class="ea-col-main">
+        <section class="ea-card" aria-labelledby="h-basics">
+          <h2 class="ea-h2" id="h-basics">The basics</h2>
+
+          <div class="ea-field">
+            {% if saved %}
+              <span class="ea-label-like">What this is</span>
+              <p class="ea-readonly" id="f-kind-display">{{ 'Video · Rei TV' if kind == 'tv' else 'Story · The World' }}</p>
+              <input type="hidden" name="kind" id="f-kind" value="{{ kind }}">
+              <p class="ea-hint" id="hint-kind">This is fixed after the first save.</p>
+            {% else %}
+              <label for="f-kind">What are you adding?</label>
+              <select name="kind" id="f-kind"{{ described('kind') }}>
+                <option value="world"{% if kind == 'world' %} selected{% endif %}>Story (shows on The World)</option>
+                <option value="tv"{% if kind == 'tv' %} selected{% endif %}>Video (shows on Rei TV)</option>
+              </select>
+              <p class="ea-hint" id="hint-kind">You can’t change this after the first save.</p>
+            {% endif %}
+            {{ ferr('kind') }}
+          </div>
+
+          <fieldset class="ea-field ea-role" id="f-world_role" tabindex="-1" data-ui="story season"{% if kind == 'tv' %} hidden disabled{% endif %}>
+            <legend class="ea-label-like">Where it goes on The World</legend>
+            <label class="ea-check" for="f-world_role-story"><input type="radio" name="world_role" id="f-world_role-story" value="story"{% if role == 'story' %} checked{% endif %}><span>Story<br><small>A room in the archive: title, place, date, text and photos.</small></span></label>
+            <label class="ea-check" for="f-world_role-season"><input type="radio" name="world_role" id="f-world_role-season" value="season"{% if role == 'season' %} checked{% endif %}><span>Season<br><small>The hero and campaign at the top of The World. The text becomes the season intro.</small></span></label>
+            {{ ferr('world_role') }}
+          </fieldset>
+
+          <div class="ea-field" data-ui="story"{% if ui != 'story' %} hidden{% endif %}>
+            <input type="hidden" name="journal_only" value="0">
+            <label class="ea-check"><input type="checkbox" name="journal_only" value="1"{% if e.journal_only %} checked{% endif %}><span>Journal only</span></label>
+            <p class="ea-hint">Keep this entry in Journal without adding it to The World.</p>
+          </div>
+
+          <div class="ea-field">
+            <label for="f-title" id="lbl-title">Title</label>
+            <input type="text" name="title" id="f-title" value="{{ e.title or '' }}" maxlength="160" required autocomplete="off"{{ described('title', False) }}>
+            <p class="ea-hint" id="hint-title-tape" hidden>For a question tape this is the question people see on Rei TV. Keep it short.</p>
+            {{ ferr('title') }}
+          </div>
+
+
+        </section>
+
+        <fieldset class="ea-card ea-only" data-only="tv" aria-labelledby="h-video"{% if saved and kind != 'tv' %} hidden disabled{% endif %}>
+          <legend class="ea-h2" id="h-video">Video</legend>
+
+          {#- The mode radios have no name and belong to no form, so they are never sent. JavaScript shows them. -#}
+          <fieldset class="ea-field ea-tapemode" id="tape-mode" hidden>
+            <legend class="ea-label-like">What kind of video</legend>
+            <label class="ea-check" for="f-mode-film"><input type="radio" name="tape_mode_ui" form="none" id="f-mode-film" value="film"{% if not is_tape %} checked{% endif %}><span>One film<br><small>A single video file.</small></span></label>
+            <label class="ea-check" for="f-mode-tape"><input type="radio" name="tape_mode_ui" form="none" id="f-mode-tape" value="tape"{% if is_tape %} checked{% endif %}><span>Question tape<br><small>The title is the question. Add several answer videos and put them in order.</small></span></label>
+            <p class="ea-hint" id="mode-note" role="status" aria-live="polite" hidden></p>
+          </fieldset>
+
+          <div class="ea-field" id="f-media_id" tabindex="-1"{% if is_tape %} hidden{% endif %}>
+            <span class="ea-label-like" id="up-label">Video file</span>
+            <input type="hidden" name="media_id" id="media_id" value="{{ e.media_id or '' }}">
+            <p class="ea-hint" id="up-nojs">{% if media %}Current file: {{ media.filename }} ({{ media.status }}). {% endif %}Uploading a video needs JavaScript. Turn it on, or use the optional link below.</p>
+            <div class="ea-up" id="up" aria-labelledby="up-label" data-state="empty" hidden>
+              <div class="ea-drop" id="up-drop">
+                <p class="ea-drop-title" id="up-drop-title">Drop the original video here</p>
+                <p class="ea-hint" id="up-drop-hint">MP4, MOV or M4V, up to 1 GB. Send the original file; the site makes the web version. Leave this page open until the bar finishes.</p>
+                <label class="ea-drop-label" for="up-file">Choose a video</label>
+                <input class="ea-file-hidden" type="file" id="up-file" accept=".mp4,.mov,.m4v,video/mp4,video/quicktime,video/x-m4v" aria-describedby="up-drop-hint">
+              </div>
+              <div class="ea-upcard" id="up-card" hidden>
+                <div class="ea-upcard-top">
+                  <p class="ea-upname" id="up-name"></p>
+                  <span class="ea-badge" id="up-badge"></span>
+                </div>
+                <p class="ea-upmeta" id="up-meta"></p>
+                <div class="ea-upbar" id="up-bar" hidden><progress id="up-progress" max="100" value="0" aria-labelledby="up-name"></progress></div>
+                <div class="ea-bar-wrap" id="up-working" hidden><span class="ea-bar" aria-hidden="true"></span></div>
+                <p class="ea-upstatus" id="up-status"></p>
+                <div class="ea-upbtns">
+                  <button type="button" class="ea-btn" id="up-resume" hidden>Resume upload</button>
+                  <button type="button" class="ea-btn" id="up-retry" hidden>Try again</button>
+                  <button type="button" class="ea-btn ea-btn-quiet" id="up-cancel" hidden>Cancel upload</button>
+                  <button type="button" class="ea-btn" id="up-replace" hidden>Replace video</button>
+                  <button type="button" class="ea-btn ea-btn-quiet" id="up-remove" hidden>Remove video</button>
+                </div>
+              </div>
+              <div class="ea-uppreview" id="up-preview" hidden>
+                <video id="up-video" controls playsinline preload="metadata" aria-label="Preview of the uploaded video"></video>
+                <figure class="ea-uppost"><img id="up-poster" alt="" width="160" height="90"><figcaption>Poster</figcaption></figure>
+              </div>
+              <p class="ea-error" id="up-msg" role="alert" hidden></p>
+              <p class="ea-hint" id="up-reopen" hidden><a href="{{ ('/admin/content/' ~ e.id ~ '/edit') if saved else '/admin/content/new?kind=tv' }}" target="_blank" rel="noopener">Open the editor again in a new tab<span class="ea-sr"> (opens in a new tab)</span></a>. It remembers this upload; if it asks, choose the same file.</p>
+              <p class="ea-sr" id="up-live" role="status" aria-live="polite"></p>
+            </div>
+            {{ ferr('media_id') }}
+          </div>
+
+          <input type="hidden" name="clips" id="clips" value="{{ tape_clips|tojson|forceescape }}">
+          <div class="ea-field ea-tape" id="f-clips" tabindex="-1"{% if not is_tape %} hidden{% endif %} data-count="{{ tape_clips|length }}">
+            <span class="ea-label-like" id="tape-label">Answers</span>
+            <p class="ea-hint" id="tape-nojs">{% if is_tape %}{{ tape_clips|length }} answer{{ '' if tape_clips|length == 1 else 's' }} saved: {% for c in tape_clips %}{{ c.label or (c.media.filename if c.media else 'Answer ' ~ loop.index) }}{{ '' if c.included != false else ' (left out)' }}{{ ', ' if not loop.last }}{% endfor %}. {% endif %}Changing answers needs JavaScript. Turn it on to edit them.</p>
+            <div class="ea-tapeui" id="tape" hidden>
+              <div class="ea-drop ea-tapedrop" id="tape-drop">
+                <p class="ea-drop-title" id="tape-drop-title">Drop the answer videos here</p>
+                <p class="ea-hint" id="tape-drop-hint">Choose several MP4, MOV or M4V files at once, up to 1 GB each. They upload one after another, in the order shown below. Leave this page open until the bars finish.</p>
+                <label class="ea-drop-label" for="tape-file">Choose answer videos</label>
+                <input class="ea-file-hidden" type="file" id="tape-file" accept=".mp4,.mov,.m4v,video/mp4,video/quicktime,video/x-m4v" multiple aria-describedby="tape-drop-hint">
+              </div>
+              <p class="ea-tapesum" id="tape-sum" role="status" aria-live="polite"></p>
+              <p class="ea-error" id="tape-msg" role="alert" hidden></p>
+              <ol class="ea-answers" id="tape-list" aria-labelledby="tape-label"></ol>
+              <p class="ea-hint" id="tape-empty">No answers yet. Choose videos above.</p>
+              <input class="ea-file-hidden" type="file" id="tape-again" accept=".mp4,.mov,.m4v,video/mp4,video/quicktime,video/x-m4v" tabindex="-1" aria-hidden="true" hidden>
+              <p class="ea-sr" id="tape-live" role="status" aria-live="polite"></p>
+            </div>
+            {{ ferr('clips') }}
+          </div>
+          <div class="ea-field ea-seriesfield" id="f-series-wrap"{% if not is_tape and not e.series %} hidden{% endif %}>
+            <label for="f-series">Series <span class="ea-opt">optional</span></label>
+            <input type="text" name="series" id="f-series" value="{{ e.series or '' }}" maxlength="120" autocomplete="off"{{ described('series') }}>
+            <p class="ea-hint" id="hint-series">Question tapes in the same series and channel play one after another, in the order set below. Example: The Garden · Season 1.</p>
+            {{ ferr('series') }}
+          </div>
+
+          <div class="ea-row2">
+            <div class="ea-field">
+              <label for="f-channel">Channel</label>
+              <select name="channel" id="f-channel"{{ described('channel', False) }}>
+                <option value="">Choose a channel</option>
+                {% for c in channel_list %}<option value="{{ c.key }}"{% if e.channel == c.key %} selected{% endif %}>{{ c.label }}</option>{% endfor %}
+              </select>
+              <p class="ea-hint"><a href="/admin/content/channels" target="_blank" rel="noopener">Add or edit channels<span class="ea-sr"> (opens in a new tab)</span></a></p>
+              {{ ferr('channel') }}
+            </div>
+            <div class="ea-field">
+              <label for="f-tape_label">Tape label <span class="ea-opt">optional</span></label>
+              <input type="text" name="tape_label" id="f-tape_label" value="{{ e.tape_label or '' }}" maxlength="120" autocomplete="off"{{ described('tape_label', False) }}>
+              {{ ferr('tape_label') }}
+            </div>
+          </div>
+
+
+        </fieldset>
+
+          <details class="ea-card ea-more ea-legacy" data-ui="story tv"{% if (e.video_url and not media) or errs.video_url %} open{% endif %}>
+            <summary>Optional: link to YouTube or Vimeo instead</summary>
+            <div class="ea-field">
+              <label for="f-video_url">Video link</label>
+              <input type="url" name="video_url" id="f-video_url" value="{{ e.video_url or '' }}" placeholder="https://www.youtube.com/watch?v=…" inputmode="url" autocomplete="off"{{ described('video_url') }}>
+              <p class="ea-hint" id="hint-video_url">For older videos that live on YouTube or Vimeo. If a file is uploaded above, the uploaded file is used on the public page and this link is kept only as a reference.</p>
+              <p class="ea-warn" id="video-warn" role="status" hidden></p>
+              {{ ferr('video_url') }}
+            </div>
+          </details>
+
+        <details class="ea-card ea-more ea-textbox" id="d-text"{% if ui != 'tv' or e.summary or e.body or errs.summary or errs.body %} open{% endif %}>
+          <summary><span data-ui="story"{% if ui != 'story' %} hidden{% endif %}>Story text</span><span data-ui="season"{% if ui != 'season' %} hidden{% endif %}>Season intro</span><span data-ui="tv"{% if ui != 'tv' %} hidden{% endif %}>Summary and about this video <span class="ea-opt">optional</span></span></summary>
+          <div class="ea-field">
+            <label for="f-summary">Short summary <span class="ea-opt">optional</span></label>
+            <textarea name="summary" id="f-summary" rows="2" maxlength="320"{{ described('summary') }}>{{ e.summary or '' }}</textarea>
+            <p class="ea-hint" id="hint-summary">One or two sentences. Shown under the title in lists.</p>
+            {{ ferr('summary') }}
+          </div>
+          <div class="ea-field">
+            <label for="f-body"><span data-ui="story"{% if ui != 'story' %} hidden{% endif %}>Story</span><span data-ui="season"{% if ui != 'season' %} hidden{% endif %}>Season intro</span><span data-ui="tv"{% if ui != 'tv' %} hidden{% endif %}>About this video</span></label>
+            <textarea name="body" id="f-body" rows="10" maxlength="50000"{{ described('body') }}>{{ e.body or '' }}</textarea>
+            <p class="ea-hint" id="hint-body">Plain text. Leave a blank line to start a new paragraph. Links and formatting are not applied.</p>
+            {{ ferr('body') }}
+          </div>
+        </details>
+
+        <section class="ea-card" aria-labelledby="h-story" data-ui="story"{% if ui != 'story' %} hidden{% endif %}>
+          <h2 class="ea-h2" id="h-story">Story details <span class="ea-opt">optional</span></h2>
+          <div class="ea-row2 ea-row2-even">
+            <div class="ea-field">
+              <label for="f-place">Place</label>
+              <input type="text" name="place" id="f-place" value="{{ e.place or '' }}" maxlength="160" autocomplete="off"{{ described('place', False) }}>
+              {{ ferr('place') }}
+            </div>
+            <div class="ea-field">
+              <label for="f-story_date">Date</label>
+              <input type="date" name="story_date" id="f-story_date" value="{{ e.story_date or '' }}" autocomplete="off"{{ described('story_date') }}>
+              <p class="ea-hint" id="hint-story_date">Used to order stories, newest first.</p>
+              {{ ferr('story_date') }}
+            </div>
+          </div>
+          <div class="ea-field">
+            <label for="f-date_label">Date as shown <span class="ea-opt">optional</span></label>
+            <input type="text" name="date_label" id="f-date_label" value="{{ e.date_label or '' }}" maxlength="80" autocomplete="off" placeholder="e.g. Nov 13, 2026"{{ described('date_label') }}>
+            <p class="ea-hint" id="hint-date_label">Wording for the public page, if you don’t want the plain date.</p>
+            {{ ferr('date_label') }}
+          </div>
+          <div class="ea-field">
+            <label for="f-quote">Quote <span class="ea-opt">optional</span></label>
+            <textarea name="quote" id="f-quote" rows="3" maxlength="500"{{ described('quote') }}>{{ e.quote or '' }}</textarea>
+            <p class="ea-hint" id="hint-quote">One line, shown on the one photo you mark “Show the quote here” below.</p>
+            {{ ferr('quote') }}
+          </div>
+        </section>
+
+
+
+        <section class="ea-card" aria-labelledby="h-season" data-ui="season"{% if ui != 'season' %} hidden{% endif %}>
+          <h2 class="ea-h2" id="h-season">Season settings</h2>
+          <p class="ea-hint ea-hint-top">The title, intro, cover (hero image) and campaign images come from the fields above and below.</p>
+          <div class="ea-field">
+            <label for="f-doorway_channel">Doorway channel</label>
+            <select name="doorway_channel" id="f-doorway_channel"{{ described('doorway_channel') }}>
+              {% for c in channel_list %}<option value="{{ c.key }}"{% if (e.doorway_channel or 'vignettes') == c.key %} selected{% endif %}>{{ c.label }}</option>{% endfor %}
+            </select>
+            <p class="ea-hint" id="hint-doorway_channel">The channel the little TV on The World shows. <a href="/admin/content/channels" target="_blank" rel="noopener">Add or edit channels<span class="ea-sr"> (opens in a new tab)</span></a></p>
+            {{ ferr('doorway_channel') }}
+          </div>
+          <div class="ea-field" id="f-featured_films-wrap">
+            <label for="f-featured_films">Featured films <span class="ea-opt">up to 12</span></label>
+            <input type="text" name="featured_films" id="f-featured_films" value="{{ ff_text }}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="film-address, another-film"{{ described('featured_films') }}>
+            <div class="ea-feat" id="feat" hidden>
+              <ol class="ea-chips" id="feat-list" aria-label="Featured films in order"></ol>
+              <p class="ea-hint" id="feat-empty">No films chosen. The season shows no films row.</p>
+              <div class="ea-feat-add">
+                <input type="text" id="feat-input" list="feat-options" placeholder="Film web address" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Film web address to add" aria-describedby="hint-featured_films">
+                <button type="button" class="ea-btn" id="feat-add">Add film</button>
+              </div>
+              <datalist id="feat-options">{% for f in (film_options or []) %}<option value="{{ f.slug }}">{{ f.title }}</option>{% endfor %}</datalist>
+              <p class="ea-error" id="feat-msg" role="alert" hidden></p>
+            </div>
+            <p class="ea-hint" id="hint-featured_films">The web address of each film, as in its Rei TV address. Shown in this order. Without JavaScript, separate addresses with commas.</p>
+            {{ ferr('featured_films') }}
+          </div>
+        </section>
+
+        <details class="ea-card ea-more" data-ui="season"{% if ui != 'season' %} hidden{% endif %}{% if errs.teletext_100 or errs.teletext_400 or errs.teletext_500 or errs.teletext_600 or errs.teletext_888 or errs.teletext_bumps %} open{% endif %}>
+          <summary>Advanced: teletext pages</summary>
+          <p class="ea-hint ea-hint-top">Plain text for the teletext layer on Rei TV. Leave a page empty and it shows a plain empty notice. Pages 200 and 300 are made automatically.</p>
+          {% for num, name in tt_pages %}
+          <div class="ea-field">
+            <label for="f-teletext_{{ num }}">{{ name }}</label>
+            <textarea class="ea-mono-area" name="teletext_{{ num }}" id="f-teletext_{{ num }}" rows="6" maxlength="3000" spellcheck="false"{{ described('teletext_' ~ num, False) }}>{{ e['teletext_' ~ num] or '' }}</textarea>
+            {{ ferr('teletext_' ~ num) }}
+          </div>
+          {% endfor %}
+          <div class="ea-field">
+            <label for="f-teletext_bumps">Bumps</label>
+            <textarea class="ea-mono-area" name="teletext_bumps" id="f-teletext_bumps" rows="5" maxlength="2000" spellcheck="false"{{ described('teletext_bumps') }}>{{ e.teletext_bumps or '' }}</textarea>
+            <p class="ea-hint" id="hint-teletext_bumps">One short card per line.</p>
+            {{ ferr('teletext_bumps') }}
+          </div>
+        </details>
+
+        <section class="ea-card" aria-labelledby="h-gallery">
+          <h2 class="ea-h2" id="h-gallery"><span data-ui="story tv"{% if ui == 'season' %} hidden{% endif %}>More photos</span><span data-ui="season"{% if ui != 'season' %} hidden{% endif %}>Campaign images</span> <span class="ea-opt">optional</span></h2>
+          <input type="hidden" name="gallery_meta" id="gallery_meta" value='{{ gm|tojson }}'>
+          {% if gallery %}
+          <div class="ea-field" id="gallery-current">
+            <p class="ea-label-like">Current gallery ({{ gallery|length }})</p>
+            <ul class="ea-thumbs" aria-label="Current gallery photos">
+              {% for g in gallery %}<li data-url="{{ g.url }}" data-alt="{{ gm[loop.index0].alt }}" data-caption="{{ gm[loop.index0].caption }}" data-aspect="{{ gm[loop.index0].aspect }}" data-show-quote="{{ 'yes' if gm[loop.index0].showQuote else 'no' }}"><img src="{{ g.url }}" alt="{{ g.alt or '' }}" loading="lazy"></li>{% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+          <div class="ea-field" id="f-gallery-wrap">
+            <label for="f-gallery">{{ 'Add photos to the gallery' if gallery else 'Choose photos' }}</label>
+            <input type="file" name="gallery" id="f-gallery" accept="image/jpeg,image/png,image/webp" multiple{{ described('gallery') }}>
+            <p class="ea-hint" id="hint-gallery"><span data-ui="story tv"{% if ui == 'season' %} hidden{% endif %}>Up to 8 photos in each gallery.</span><span data-ui="season"{% if ui != 'season' %} hidden{% endif %}>Up to 3 campaign images.</span> JPEG, PNG or WebP, 8 MB each, 19 MB in total with the cover.</p>
+            <p class="ea-error" id="gallery-msg" role="alert" hidden></p>
+            {{ ferr('gallery') }}
+            {{ ferr('gallery_meta') }}
+            <p class="ea-hint" id="gallery-count" role="status" aria-live="polite" hidden></p>
+          </div>
+          {% if gallery %}
+          <div class="ea-field">
+            <label class="ea-check" for="f-replace_gallery"><input type="checkbox" name="replace_gallery" id="f-replace_gallery" value="yes"><span>Replace the current gallery with the new photos<br><small>Otherwise the new photos are added to it. If no new photos are selected, this clears the gallery.</small></span></label>
+          </div>
+          {% endif %}
+          <div class="ea-field ea-gcards" id="gallery-cards-wrap" hidden>
+            <p class="ea-label-like" id="gcards-label">Photo details</p>
+            <p class="ea-hint">In the order they will appear. Describe each photo for people who can’t see it, and add the museum-label caption.</p>
+            <ol class="ea-gcards-list" id="gallery-cards" aria-labelledby="gcards-label"></ol>
+          </div>
+        </section>
+
+        <details class="ea-card ea-more"{% if errs.slug or errs.sort_order or errs.season %} open{% endif %}>
+          <summary>Web address, season label and order</summary>
+          <div class="ea-field">
+            <label for="f-season">Season label</label>
+            <input type="text" name="season" id="f-season" value="{{ e.season or 'Season 1' }}" maxlength="60" autocomplete="off"{{ described('season', False) }}>
+            {{ ferr('season') }}
+          </div>
+
+          <div class="ea-field">
+            <label for="f-slug">Web address</label>
+            <div class="ea-slug"><span class="ea-slug-prefix" id="slug-prefix">{{ '/tv/' if kind == 'tv' else '/world/' }}</span>
+              <input type="text" name="slug" id="f-slug" value="{{ e.slug or '' }}"{% if saved %} readonly{% else %} placeholder="made-from-the-title" pattern="[a-z0-9]+(-[a-z0-9]+)*" autocapitalize="none" spellcheck="false"{% endif %} autocomplete="off"{{ described('slug') }}>
+            </div>
+            <p class="ea-hint" id="hint-slug">{% if saved %}Fixed after the first save so links keep working.{% else %}Optional. Lowercase letters, numbers and dashes. Leave blank to make one from the title. It can’t be changed after the first save.{% endif %}</p>
+            {{ ferr('slug') }}
+          </div>
+          <div class="ea-field ea-field-narrow">
+            <label for="f-sort_order">Order on the page</label>
+            <input type="number" name="sort_order" id="f-sort_order" value="{{ e.sort_order or 0 }}" step="1" inputmode="numeric"{{ described('sort_order') }}>
+            <p class="ea-hint" id="hint-sort_order">Lower numbers come first. If unsure, leave it as 0.</p>
+            {{ ferr('sort_order') }}
+          </div>
+        </details>
+      </div>
+
+      <div class="ea-col-side">
+        <section class="ea-card" aria-labelledby="h-view">
+          <h2 class="ea-h2" id="h-view">See it</h2>
+          {% if saved %}
+            <p><a class="ea-btn ea-btn-block" id="preview-link" href="/admin/content/{{ e.id }}/preview" target="_blank" rel="noopener">Preview (private)<span class="ea-sr"> opens in a new tab</span></a></p>
+            <p class="ea-hint">Preview shows the last <em>saved</em> version.<span id="dirty-note" class="ea-warn-inline" hidden> You have unsaved changes, so save first to see them.</span></p>
+            {% if kind == 'tv' %}<p><a class="ea-btn ea-btn-block" id="tv-preview-link" href="/admin/content/tv-preview" target="_blank" rel="noopener">Preview all drafts on TV<span class="ea-sr"> opens in a new tab</span></a></p>
+            <p class="ea-hint">Shows every private draft in the Rei TV player, so tapes in one series can be checked in order.</p>{% endif %}
+            {% if published and e.url %}<p><a class="ea-btn ea-btn-block" id="live-link" href="{{ e.url }}" target="_blank" rel="noopener">View live page<span class="ea-sr"> opens in a new tab</span></a></p>
+            {% else %}<p class="ea-hint" id="live-note">There is no public page yet. Publish to create one.</p>{% endif %}
+          {% else %}
+            <p><span class="ea-btn ea-btn-block is-off" id="preview-off" aria-disabled="true">Preview (private)</span></p>
+            <p class="ea-hint">Save a draft first. Preview only shows saved content.</p>
+          {% endif %}
+        </section>
+
+        <section class="ea-card" aria-labelledby="h-cover">
+          <h2 class="ea-h2" id="h-cover"><span data-ui="story tv"{% if ui == 'season' %} hidden{% endif %}>Cover photo</span><span data-ui="season"{% if ui != 'season' %} hidden{% endif %}>Hero image</span></h2>
+          <div class="ea-field" id="f-cover-wrap">
+            {% if e.cover_url %}
+            <figure class="ea-cur" id="cover-current">
+              <img src="{{ e.cover_url }}" alt="{{ e.cover_alt or '' }}" loading="lazy">
+              <figcaption>Current cover. It stays as is unless you choose a new photo.</figcaption>
+            </figure>
+            {% endif %}
+            <figure class="ea-cur is-new" id="cover-new" hidden>
+              <img src="" alt="Preview of the cover photo you chose">
+              <figcaption><span id="cover-new-name"></span> <span class="ea-hint" id="cover-new-note">{% if e.cover_url %}Will replace the current cover when you save.{% else %}Will be uploaded when you save.{% endif %}</span> <button type="button" class="ea-link" id="cover-clear">Remove</button></figcaption>
+            </figure>
+            <label for="f-cover">{{ 'Choose a new cover photo' if e.cover_url else 'Choose a cover photo' }}</label>
+            <input type="file" name="cover" id="f-cover" accept="image/jpeg,image/png,image/webp"{{ described('cover') }}>
+            <p class="ea-hint" id="hint-cover">JPEG, PNG or WebP, up to 8 MB. <span data-ui="story season"{% if ui == 'tv' %} hidden{% endif %}>A cover is required to publish.</span><span data-ui="tv"{% if ui != 'tv' %} hidden{% endif %}>Optional: without one, the video’s poster is the cover.</span><span id="cover-auto" hidden> The poster from your video will be used.</span></p>
+            <p class="ea-error" id="cover-msg" role="alert" hidden></p>
+            {{ ferr('cover') }}
+          </div>
+          <div class="ea-field">
+            <label for="f-cover_alt">Describe the cover <span class="ea-opt">optional</span></label>
+            <input type="text" name="cover_alt" id="f-cover_alt" value="{{ e.cover_alt or '' }}" maxlength="250" autocomplete="off"{{ described('cover_alt') }}>
+            <p class="ea-hint" id="hint-cover_alt">A few words for people who can’t see the photo.</p>
+            {{ ferr('cover_alt') }}
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="ea-actions" id="actions">
+      <div class="ea-actions-inner">
+        <p class="ea-actions-msg" id="actions-msg" role="status" aria-live="polite">
+          {%- if not saved %}New. Save a draft to keep it private, or publish to make it public.
+          {%- elif published %}Live now. “Save changes” updates the public page.
+          {%- else %}Draft. Only you can see it until you publish.{% endif -%}
+        </p>
+        <div class="ea-actions-btns">
+          {#- The first submit button is what Enter in a text box triggers, so it must be the safe, non-publishing save. -#}
+          <button type="submit" name="action" value="save" class="ea-btn ea-btn-primary" id="btn-save">{{ 'Save changes' if published else 'Save draft' }}</button>
+          {% if published %}
+          <button type="submit" name="action" value="unpublish" class="ea-btn ea-btn-quiet" id="btn-unpublish" data-confirm="Unpublish this? It will be saved and removed from the public site right away. You can publish it again later.">Unpublish</button>
+          {% else %}
+          <button type="submit" name="action" value="publish" class="ea-btn ea-btn-solid" id="btn-publish" data-confirm="Publish this? It will be saved and appear on the public {{ 'Rei TV' if kind == 'tv' else 'World' }} page right away.">Save and publish</button>
+          {% endif %}
+        </div>
+        <p class="ea-gate" id="gate-note" role="status" tabindex="-1" hidden></p>
+        <div class="ea-progress" id="progress" role="status" aria-live="polite" hidden><span class="ea-bar" aria-hidden="true"></span><span id="progress-text">Saving…</span></div>
+      </div>
+    </div>
+  </form>
+
+  <dialog class="ea-dialog" id="confirm" aria-labelledby="confirm-text">
+    <form method="dialog">
+      <p id="confirm-text"></p>
+      <div class="ea-dialog-btns">
+        <button value="cancel" class="ea-btn" id="confirm-cancel">Not yet</button>
+        <button value="ok" class="ea-btn ea-btn-solid" id="confirm-ok">Yes, continue</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+<p class="ea-sr" id="channels-live" role="status" aria-live="polite"></p>
+<script type="application/json" id="media-data">{{ (media or none)|tojson }}</script>
+<script type="application/json" id="clips-data">{{ tape_clips|tojson }}</script>
+<script src="/static/editorial-admin.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>{% if color is defined %}{% if owned %}your Rei · {% endif %}{{ color.public_name }}{% if unit is defined %} · № {{ '%03d'|format(unit.edition) }}{% endif %}{% else %}rei by Rei{% endif %}</title>
+<link rel="icon" href="/static/rei-logo.webp">
+<link rel="stylesheet" href="/static/style.css?v=compact-20261021"><link rel="stylesheet" href="/static/records.css?v=stack-20261113">
+{% if canonical is defined %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+<link rel="stylesheet" href="/static/motion.css?v=viewport-tabs-20261205-v2"><script src="/static/motion.js?v=viewport-tabs-20261205-v2"></script>
+<link rel="expect" href="#motion-ready" blocking="render">
+{% if owned or csrf or also %}<script src="/static/records.js?v=motion-20261031" defer></script>{% endif %}
+{% if can_claim_card %}<script src="/static/entry-garden.js?v=copy-20261031" defer></script>{% endif %}
+</head>
+<body>
+{# Owner view and the colorway record sit under their tab; a public tap belongs to no tab. #}
+{% with show_nav=true, current=('you' if owned else ('garden' if mode == 'colorway' else none)), viewer=viewer %}{% include '_header.html' %}{% endwith %}
+<main class="product-shell record-shell mode-{{ mode }}{% if owned %} is-owner{% endif %} has-nav">
+{% if environment != 'production' %}<p class="label center sample">local registry · sample data</p>{% endif %}
+{% if mode == 'home' %}
+<h1 class="q">each Rei has a story.</h1>
+
+<div class="record-actions">
+{% if environment != 'production' %}<a class="button" href="/abcdef2345">meet a sample Rei</a>{% endif %}
+<a class="button secondary" href="/garden">go to the garden</a>
+</div>
+<nav class="destination-more" aria-label="more of rei"><ul><li><a href="/atlas">the atlas</a></li><li><a href="/world">the world</a></li><li><a href="/tv">rei tv</a></li></ul></nav>
+{% elif mode == 'unknown' %}
+<h1 class="q">this Rei is still finding its way.</h1>
+<p class="center">we couldn't find its record. check the link, or try the tap again.</p>
+
+<div class="record-actions">
+<a class="button" href="/garden">go to the garden</a>
+{% if viewer %}<a class="button secondary" href="/you">see your Rei's</a>{% else %}<a class="button secondary" href="/">return to rei</a>{% endif %}
+</div>
+{% else %}
+{% set rei = color.public_name %}
+{% set states = {'unclaimed': 'waiting for its person', 'sold': 'bought · waiting to be claimed', 'claimed': 'found its person', 'rehomed': 'between people'} %}
+{% if mode == 'colorway' %}<p class="record-back"><a href="/garden{% if room and room.state != 'closed' %}/{{ room.slug }}{% endif %}">← the garden</a></p>{% endif %}
+{% if mode == 'unit' %}<h1 class="unit-title">{{ rei }} · № {{ '%03d'|format(unit.edition) }}</h1>{% endif %}
+{% if owned %}<div class="head record-head"><p class="t">your Rei</p><p class="lbl">claimed {{ claimed_at.strftime('%b %d %Y')|lower }}{% if viewer and viewer.city %} · {{ viewer.city }}{% endif %}</p></div>{% endif %}
+{% if mode == 'unit' and not owned and unit.state != 'unclaimed' %}
+<p class="voice-line center tap-voice">{% if unit.state == 'claimed' %}this Rei has found its person.{% elif unit.state == 'sold' %}{% if buyer %}this one is yours. say so.{% else %}this Rei has been bought and is waiting to be claimed.{% endif %}{% elif unit.state == 'rehomed' %}this Rei is between people.{% endif %}</p>
+{% endif %}
+<div class="record">
+<div class="record-photo">
+<div class="rei-hero-wrap"><img class="product{% if mode == 'colorway' %} rei-hero{% endif %}" src="{{ color.photo_path }}" alt="{{ rei }}"></div>
+</div>
+<div class="record-body">
+{% if mode == 'colorway' and (mine or pulled) %}<p class="label record-note"{% if not mine %} data-pulled-note{% endif %}>{% if mine %}yours · {% for chip, edition in mine %}№ {{ '%03d'|format(edition) }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}✦ you pulled this one{% endif %}</p>{% endif %}
+{% if mode == 'colorway' %}<h1>{{ rei }}</h1>{% endif %}
+{% if mode == 'colorway' and collection_label %}<p class="garden-signature">{{ collection_label }}</p>{% endif %}
+<dl class="rec">
+
+{% if mode == 'unit' %}
+<div><dt>edition</dt><dd>№ {{ '%03d'|format(unit.edition) }}</dd></div>
+<div><dt>born</dt><dd>{{ unit.season }} · {{ unit.birthplace }}</dd></div>
+{% if owned %}<div><dt>yours since</dt><dd>{{ claimed_at.strftime('%B %d, %Y') }}</dd></div>
+{% else %}<div><dt>record</dt><dd>{{ states.get(unit.state, 'kept in the registry') }}</dd></div>{% endif %}
+{% else %}
+
+<div><dt>exclusive pop-up price</dt><dd>{{ price }}</dd></div>
+{% if edition_size %}<div><dt>in the world</dt><dd>{{ edition_size }} born</dd></div>{% endif %}
+{% endif %}
+{% if pulls is defined %}<div><dt>pulls</dt><dd data-record-pulls>{{ pulls }}</dd></div>{% endif %}
+{% if mode == 'colorway' and mine %}<div><dt>yours</dt><dd class="links-inline">{% for chip, edition in mine %}<a href="/{{ chip }}">№ {{ '%03d'|format(edition) }}</a>{% endfor %}</dd></div>{% endif %}
+</dl>
+{% include "_designer_notes.html" %}
+<svg class="band" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="100" height="8" fill="{{ color.hex }}"/></svg>
+{% if mode == 'colorway' %}
+<p class="voice-line room-line">{% if not room %}this colorway is not in a room yet.{% elif room.state == 'open' %}the room is open.{% elif room.state == 'closed' %}this night has closed.{% if pulled %} your pull stays in you.{% endif %}{% else %}not for sale until the room opens.{% endif %}</p>
+{% elif owned %}
+
+{% elif unit.state == 'sold' %}
+<p class="small sold-help">{% if buyer %}it's in your account, waiting for you to claim it.{% else %}sign in with your checkout email to claim it.{% endif %}</p>
+{% elif unit.state == 'unclaimed' and not checkout_enabled %}
+<p class="small">not available to buy here yet.</p>
+{% elif unit.state == 'unclaimed' and not checkout_ready %}
+<p class="small">coming soon · not ready to bring home yet.</p>
+{% endif %}
+<div class="record-actions{% if owned %} owner-actions{% endif %}">
+{% if mode == 'colorway' %}
+{% if room and room.state != 'closed' %}
+{% if csrf and member %}<form class="pull-form" method="post" action="/garden/{{ room.slug }}/pulls/{{ color.slug }}" data-pull>
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="selected" value="{{ 'no' if pulled else 'yes' }}">
+<button class="button{% if not pulled %} secondary{% endif %} wide" type="submit" aria-pressed="{{ 'true' if pulled else 'false' }}"><span aria-hidden="true"><span class="pull-star">✦</span>&nbsp;</span>{{ 'pulled · remove' if pulled else 'pull' }}</button>
+<p class="small pull-status" style="min-height:1.55em" data-pull-status role="status" aria-live="polite"></p>
+<p class="pull-refresh" data-pull-refresh hidden><a href="/v/{{ color.slug }}">refresh this record</a></p>
+</form>
+{% elif viewer %}<a class="button" href="/garden/{{ room.slug }}">join this night to pull</a>
+{% else %}<a class="button" href="/login">sign in to pull</a>{% endif %}
+{% endif %}
+{% if mine %}<a class="button secondary" href="/{{ mine[0][0] }}">see your Rei</a>{% endif %}
+{% elif owned %}
+<button class="button secondary sm" type="button" data-share-url="{{ canonical }}" hidden>Share</button>
+<a class="owner-back" href="/you">Back to you</a>
+<a class="owner-back" href="/you#atlas-preference">Atlas settings</a>
+<p class="small share-status" data-share-status role="status" aria-live="polite"></p>
+{% if pooled_checkout and checkout_ready %}<a class="button secondary" href="/buy/{{ unit.chip_id }}">buy this design — {{ price }}</a>{% endif %}
+{% else %}
+{% if can_claim_card %}<form method="post" action="/claim-card/{{ unit.chip_id }}" data-entry-form><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button" type="submit" data-busy="Claiming…">Claim your Rei</button></form>
+{% elif checkout_ready and (pooled_checkout or unit.state == 'unclaimed') %}<a class="button" href="/buy/{{ unit.chip_id }}">{{ 'buy this design' if pooled_checkout and unit.state != 'unclaimed' else 'bring this Rei home' }} — {{ price }}</a><p class="small">Exclusive pop-up price.</p>{% endif %}
+{% if unit.state == 'sold' and not pooled_checkout %}<a class="button" href="/you">claim it in your account</a>{% endif %}
+{% if pooled_checkout and not viewer and unit.sale_eligible and unit.state in ['unclaimed', 'sold'] %}<p class="small"><a href="/login?card={{ unit.chip_id }}">Already purchased? Sign in.</a></p>{% endif %}
+<a class="button secondary" href="/v/{{ color.slug }}">explore the colorway</a>
+{% endif %}
+</div>
+
+</div>
+</div>
+{% if mode == 'colorway' and also %}
+<section class="also" aria-labelledby="also-h">
+<h2 class="lbl" id="also-h">also in the room</h2>
+<ul class="also-list">{% for other in (strip or also) %}<li><a href="/v/{{ other.slug }}"{% if other.id == color.id %} aria-current="page"{% endif %}><img src="{{ other.photo_path }}" alt="" loading="lazy"><span>{{ other.style.name }} · {{ other.name }}</span></a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endif %}
+<i id="motion-ready" hidden></i>
+</main></body></html>

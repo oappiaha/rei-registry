@@ -1,0 +1,127 @@
+{# Rei TV · The Set (/tv and /tv?film=<slug>). Public, published native films only.
+   Question tapes: content.tapes (one tile per tape; filmIds play in order as answers) and content.films (flat clips);
+   content.initialFilm / ?film= accept a tape id or a film id.
+   Context: content (sample-content.json shape; empty strings/arrays when nothing is published; optional
+   content.initialFilm = film id that wins over ?film= in a private preview), serverNow (Unix ms),
+   epochMs (Date.UTC(2026,0,1,5)), revision, viewer, is_admin, canonical_url, preview, edit_url (optional).
+   No title, date, copy or media is hardcoded here: rei-tv.js builds every channel, tape and teletext page
+   from the JSON block below. Nothing executable is inline (CSP script-src/style-src 'self'). #}
+{% set content = content|default({}) %}
+{#- Feature flag: the remote's channel index, Screen modes (teletext), keypad and colour shortcuts.
+    Off for now: those controls are not rendered as reachable UI and rei-tv.js ignores their keys.
+    Set true to bring them back; their markup and rei-tv.js internals are unchanged. -#}
+{% set tv_index = false %}
+{% set payload = {
+  'content': content,
+  'serverNow': serverNow|default(none),
+  'epochMs': epochMs|default(none),
+  'revision': revision|default(''),
+  'preview': (preview|default(false)) and true or false
+} %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>rei · rei tv</title>
+<meta name="description" content="Rei TV: the broadcast from inside the world of Rei. Everyone watches the same channel at the same moment.">
+{% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">
+<meta property="og:url" content="{{ canonical_url }}">{% endif %}
+<meta property="og:title" content="Rei TV"><meta property="og:type" content="website">
+{% if preview %}<meta name="robots" content="noindex, nofollow">{% endif %}
+<link rel="icon" href="/static/rei-logo.webp">
+<link rel="stylesheet" href="/static/style.css?v=compact-20261021">
+<link rel="stylesheet" href="/static/motion.css?v=viewport-tabs-20261205-v2"><script src="/static/motion.js?v=viewport-tabs-20261205-v2"></script><link rel="expect" href="#motion-ready" blocking="render">
+<link rel="stylesheet" href="/static/storefront-header.css?v=shared-header-20261205">
+<link rel="stylesheet" href="/static/rei-tv.css?v=world-cleanup-20261205">
+<script type="module" src="/static/rei-tv.js?v=world-cleanup-20261205"></script>
+</head>
+<body class="rtv-page">
+{% with show_nav=true, current='world', storefront_header=true, store_current='tv', viewer=viewer|default(none) %}{% include '_header.html' %}{% endwith %}
+<main class="rtv has-nav" id="main" data-rtv>
+
+{% if preview %}<p class="rtv-preview" role="status">preview · saved version, not published{% if is_admin %} · <a href="{{ edit_url|default('/admin/content') }}">back to editing</a>{% endif %}</p>{% endif %}
+<a class="rtv-back" href="/world"><span aria-hidden="true">&larr;</span> The World</a>
+<header class="rtv-head">
+<h1 class="rtv-title">rei TV</h1>
+</header>
+
+<noscript><p class="rtv-nojs">Rei TV needs JavaScript to play the broadcast. <a href="/world">Back to The World</a>.</p></noscript>
+
+<div class="rtv-grid">
+
+<div class="rtv-stage" id="rtv-stage" role="region" aria-label="The Set">
+<button class="rtv-close" id="rtv-close" type="button" hidden>Close</button>
+
+<div class="rtv-set is-arriving" id="rtv-set">
+<div class="rtv-glass">
+<div class="rtv-screen" id="rtv-screen">
+<video class="rtv-video" id="rtv-video" playsinline muted preload="auto" aria-label="Rei TV broadcast"></video>
+<canvas class="rtv-snow" id="rtv-snow" width="96" height="72" aria-hidden="true"></canvas>
+<div class="rtv-lines" aria-hidden="true"></div>
+<div class="rtv-trk" aria-hidden="true"></div>
+<p class="rtv-osd tl" id="osd-tl" aria-hidden="true"></p>
+<p class="rtv-osd tr" id="osd-tr" aria-hidden="true"></p>
+<p class="rtv-osd bl" id="osd-bl" aria-hidden="true"></p>
+<p class="rtv-osd br" id="osd-br" aria-hidden="true"></p>
+<button class="rtv-osd snd" id="rtv-sound" type="button" aria-pressed="false">&#9658; tap for sound</button>
+</div>
+<button class="rtv-ttx" id="rtv-ttx" type="button" hidden aria-label="Teletext. Tap to change the view."></button>
+</div>
+<div class="rtv-side">
+<span class="rtv-grill" aria-hidden="true"></span>
+<button class="rtv-chb" type="button" data-d="1" aria-label="Channel up"><span aria-hidden="true">CH</span><span aria-hidden="true">&#9650;</span></button>
+<span class="rtv-chnum" id="rtv-chnum" aria-hidden="true">02</span>
+<button class="rtv-chb" type="button" data-d="-1" aria-label="Channel down"><span aria-hidden="true">CH</span><span aria-hidden="true">&#9660;</span></button>
+<span class="rtv-led" aria-hidden="true"></span>
+</div>
+</div>
+
+<div class="rtv-deckwrap" id="rtv-deckwrap">
+<button class="rtv-cass is-out" id="rtv-cass" type="button" aria-label="Eject tape, back to the broadcast" tabindex="-1" aria-hidden="true"><span class="rtv-clb" id="rtv-cassl"></span><span class="rtv-reels" aria-hidden="true"><i></i><i></i></span></button>
+<div class="rtv-vcr">
+<div class="rtv-slot" id="rtv-slot">BROADCAST · NO TAPE</div>
+<div class="rtv-vfd" id="rtv-vfd" role="timer" aria-label="Tape counter">0:00:00</div>
+<div class="rtv-seq" id="rtv-seq" role="group" aria-label="Question and answers" hidden>
+<div class="rtv-sqtxt">
+<p class="rtv-sqq" id="rtv-sqq"></p>
+<p class="rtv-sqa" id="rtv-sqa"></p>
+</div>
+<div class="rtv-sqbtns">
+<button class="rtv-sqb" id="rtv-sqback" type="button" data-s="back" aria-label="Previous answer">&#9664; Back</button>
+<button class="rtv-sqb" id="rtv-sqskip" type="button" data-s="skip" aria-label="Skip to the next answer">Skip &#9654;</button>
+</div>
+</div>
+<div class="rtv-tbar" id="rtv-tbar" role="group" aria-label="Transport"></div>
+</div>
+</div>
+</div>
+
+<aside class="rtv-remote" id="rtv-remote" aria-label="Remote" data-skin="mono" data-index="{{ 'on' if tv_index else 'off' }}">
+<div class="rtv-rtop"><span class="rtv-rl" id="rtv-rl" aria-live="off">CH 02</span><button class="rtv-btn" id="rtv-big" type="button">Watch big</button></div>
+<div class="rtv-idxbox"{% if not tv_index %} hidden{% endif %}>
+<p class="rtv-idxh"><span>P100 INDEX</span><span id="rtv-idxclock"></span></p>
+<ol class="rtv-idx" id="rtv-idx" aria-label="Channels"></ol>
+</div>
+<div class="rtv-modes" role="group" aria-label="Screen"{% if not tv_index %} hidden{% endif %}><button type="button" data-m="tv" aria-pressed="true">TV</button><button type="button" data-m="mix" aria-pressed="false">Both</button><button type="button" data-m="text" aria-pressed="false">Text</button></div>
+<div class="rtv-keys" id="rtv-keys" role="group" aria-label="Keypad"{% if not tv_index %} hidden{% endif %}></div>
+<div class="rtv-fx" id="rtv-fx" role="group" aria-label="Teletext shortcuts"{% if not tv_index %} hidden{% endif %}></div>
+<p class="rtv-hint"{% if not tv_index %} hidden{% endif %}>tap a channel, or press its number. in Both or Text, three digits open a page.</p>
+</aside>
+
+{# the tapes: under the remote in the right column on desktop; after the remote on phones and tablets.
+   rei-tv.js renders them into #rtv-stack; .rtv-tapes stays an inert target while the set is big. #}
+<section class="rtv-tapes" aria-labelledby="rtv-tapes-h">
+<div class="rtv-sub"><h2 id="rtv-tapes-h">The tapes</h2><p class="rtv-voice">on demand. pull one into the deck; LIVE puts it back.</p></div>
+<div class="rtv-stack" id="rtv-stack"></div>
+<p class="rtv-empty" id="rtv-notapes" hidden>no tapes yet.</p>
+</section>
+
+</div>
+
+
+<p class="rtv-sr" id="rtv-announce" role="status" aria-live="polite"></p>
+<script type="application/json" id="rtv-data">{{ payload|tojson }}</script>
+<i id="motion-ready" hidden></i>
+</main>
+</body>
+</html>

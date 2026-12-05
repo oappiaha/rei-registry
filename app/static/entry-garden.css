@@ -1,0 +1,191 @@
+/* Entry doors (invitation, join, sign-in, link sent, confirm, closed, errors) and the Garden.
+   Scoped to their main.mode-* shells; loads after style.css and never restyles You, claims or records. */
+
+/* ---------- entry: the wreath, the question, one column ---------- */
+.entry-intro,.entry-door{text-align:center}
+.entry-intro .wreath,.entry-door .wreath{display:block;width:44px;height:auto;margin:8px auto 0}
+.entry-intro h1.q,.entry-door h1.q{margin:18px auto 14px}
+.entry-door>p{text-align:center}
+.entry-door form{text-align:left}
+.night-label{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 4px}
+.night-label .lbl{margin:0;color:var(--ink)}
+.night-label .lbl+.lbl{color:var(--grey)}
+.entry-card form{margin:8px 0 0}
+.entry-card label:first-of-type{margin-top:10px}
+.entry-card input:not([type=hidden]):not([type=checkbox]):focus{border-bottom-width:2px;padding-bottom:7px}
+.entry-card .choice{margin-top:18px}
+.entry-card .small{text-align:center}
+.entry-card .button{margin-top:20px}
+.split-form .form-note{margin:10px 0 0}
+.entry-door .links,.split-form .links{margin-top:12px}
+
+/* check your inbox: the typed address, then a quiet way back */
+.sent-to{display:flex;flex-direction:column;align-items:center;gap:2px;margin:16px 0 4px}
+.sent-to .lbl{margin:0}
+.sent-email{font-weight:400;font-size:16px;overflow-wrap:anywhere;max-width:100%}
+.entry-check .recovery{margin:0 auto;max-width:34ch}
+.entry-check .links{margin-top:6px}
+
+/* working: a submitted button says so and cannot be sent twice */
+.button.is-busy{cursor:progress;opacity:.72;text-decoration:none}
+.pull.is-busy{cursor:progress}
+.pull.is-busy::before{border-style:dashed;animation:pull-wait 1.2s linear infinite}
+@keyframes pull-wait{to{transform:rotate(360deg)}}
+
+@media(min-width:700px){
+  main.form-shell.mode-join,main.form-shell.mode-login,main.form-shell.mode-check,main.form-shell.mode-session,
+  main.form-shell.mode-closed,main.form-shell.mode-error,main.form-shell.mode-garden_missing,main.has-nav.mode-garden_error{max-width:560px;padding-top:clamp(40px,7vh,88px)}
+  .entry-door{border:1px solid var(--line);padding:36px 40px 32px}
+  .entry-door .wreath{width:52px}
+  .entry-door h1.q{font-size:26px}
+  main.mode-invite{max-width:620px;padding-top:40px}
+  .entry-intro .wreath{width:60px}
+}
+
+/* invitation, desktop: wreath + question + night on the left, the fields in a hairline card on the right */
+@media(min-width:900px){
+  main.mode-invite{max-width:1080px;padding-top:clamp(48px,9vh,96px)}
+  main.mode-invite .split{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(48px,7vw,104px);min-height:0}
+  .entry-intro{display:flex;flex-direction:column;align-items:center;gap:0}
+  .entry-intro .wreath{width:76px}
+  .entry-intro h1.q{font-size:clamp(30px,2.6vw,36px);max-width:16ch;margin:26px auto 22px}
+  .split-form.entry-card{border:1px solid var(--line);padding:32px 36px 28px;margin:0}
+}
+
+/* ---------- the garden ---------- */
+.garden-head .t{overflow-wrap:anywhere}
+.mode-garden .voice-line{max-width:46ch}
+.member-card .evt-links{display:flex;flex-wrap:wrap;gap:0 20px;margin:8px 0 -6px}
+.evt-link{display:inline-flex;align-items:center;min-height:44px;font-family:var(--label);font-size:11px;letter-spacing:var(--track);text-transform:lowercase;color:var(--ink);text-underline-offset:5px}
+.evt-link:hover{text-decoration-thickness:2px}
+.garden-rail .evt .button{min-height:48px}
+.rail-pulls .lbl{margin:28px 0 8px}
+.rail-pulls .empty{margin:0;padding:12px 0;border-top:1px solid var(--line);font-size:13px}
+.rail-list a{gap:12px;padding:6px 0;letter-spacing:.08em;text-transform:lowercase}
+.rail-list img{width:40px;height:40px;object-fit:contain;flex:none}
+.rail-list .rail-name{flex:1 1 auto;min-width:0;line-height:1.4}
+.rail-list .dot{flex:none}
+.rail-list a:hover .rail-name{text-decoration:underline;text-underline-offset:4px}
+
+/* cards: a visible ✦ on every rei, ink when saved, with the word beside the count */
+.mode-garden .rei-card{padding:16px 10px 14px}
+.mode-garden .rei-card img{width:80%;margin-top:14px}
+.mode-garden .rei-card .count{font-size:10.5px;line-height:1.5}
+.rei-card .yours{color:var(--ink)}
+.mode-garden .rei-link:focus-visible{outline-offset:-2px}
+.mode-garden .pull{top:4px;right:4px}
+.mode-garden .pull::before{width:32px;height:32px}
+.mode-garden .pull span[aria-hidden]{font-size:14px}
+.mode-garden .pull.gate::before{border-color:var(--ink)}
+.mode-garden .pull:disabled{color:var(--muted)}
+.mode-garden .pull:disabled::before{border-color:var(--muted)}
+.mode-garden .coming-soon{padding:56px 20px}
+
+@media(min-width:700px){
+  .mode-garden .rei-card{padding:22px 16px 18px}
+  .mode-garden .pull{top:8px;right:8px}
+  .mode-garden .rei-card h2{font-size:12.5px}
+  .mode-garden .rei-card .count{font-size:11px}
+}
+@media(min-width:1024px){
+  .mode-garden .head .t{font-size:30px;line-height:1.2}
+  .mode-garden .lbl.meta{margin-top:8px}
+  .mode-garden .voice-line{font-size:20px;margin:8px 0 28px}
+  .mode-garden .garden-layout{grid-template-columns:280px minmax(0,1fr);gap:48px}
+  .mode-garden .garden-rail{padding-top:0}
+  .mode-garden .garden-rail .evt{padding:18px 18px 16px}
+  .mode-garden .collection{margin-top:0;gap:18px}
+  .mode-garden .rei-card img{width:78%}
+}
+@media(max-width:699px){
+  .mode-garden .garden-rail .evt{margin:14px 0 4px}
+  .mode-garden .collection{margin-top:12px}
+}
+@media(prefers-reduced-motion:reduce){.pull.is-busy::before{animation:none}}
+
+@media(min-width:1024px){.mode-garden .head .t{font-size:25px}.mode-garden .voice-line{font-size:18px;margin-bottom:20px}}
+.mode-session .entry-door>p{font-size:14px;color:var(--muted)}
+.mode-session .entry-door h1.q{font-size:24px;margin:14px auto}
+.mode-session .entry-door .wreath{width:44px}
+.mode-session .entry-door .button{margin-top:14px}
+@media(min-width:700px){main.form-shell.mode-session{max-width:480px}.mode-session .entry-door{padding:28px 32px}}
+
+/* ---------- review 2026-10-31: one logo per entry door, brand title, shorter check page ---------- */
+/* Entry doors render without the site header, so the wreath is the only logo on the page. */
+@media(max-width:699px){main.entry-page{padding-top:clamp(28px,7vh,64px)}}
+.entry-intro h1.brand-title{font-family:ReiCaslon,Georgia,serif;font-style:normal;font-weight:400;letter-spacing:.01em;font-size:32px;line-height:1.1}
+@media(min-width:900px){.entry-intro h1.brand-title{font-size:clamp(38px,3.4vw,46px)}}
+.entry-door.entry-check{padding:32px 24px}
+.entry-check .wreath{width:40px}
+.entry-door.entry-check h1.q{font-size:28px;line-height:1.2;margin:22px auto 10px}
+.entry-check .sent-to{margin:0}
+.entry-check .sent-email{font-size:15px;line-height:1.5;color:#666}
+.entry-check .recovery{font-size:13px;line-height:1.5;margin:26px auto 0}
+.entry-check .links{font-size:14px;line-height:1.5;margin:6px auto 0}
+@media(min-width:700px){
+  main.form-shell.mode-check{max-width:520px}
+  .entry-door.entry-check{padding:36px 40px}
+  .entry-check .wreath{width:44px}
+  .entry-door.entry-check h1.q{font-size:30px}
+}
+
+/* ---------- review 2026-10-31: the Garden intro is centred; event links are quiet text ---------- */
+.garden-intro{text-align:center}
+.garden-intro .head{justify-content:center}
+.mode-garden .garden-head .t{text-transform:none}
+.mode-garden .garden-intro .voice-line{margin-left:auto;margin-right:auto}
+.garden-intro .price-note{margin:6px auto 0;max-width:46ch}
+.garden-links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 22px;margin:2px 0 0}
+button.evt-link{border:0;background:none;padding:0;margin:0;cursor:pointer;text-decoration:underline;text-underline-offset:5px}
+.mode-garden .garden-rail>.rail-pulls:first-child .lbl{margin-top:0}
+@media(min-width:1024px){.mode-garden .garden-intro{margin-bottom:24px}.mode-garden .garden-intro .voice-line{margin-bottom:6px}}
+
+/* ---------- Garden guide (optional, JavaScript only) ---------- */
+/* Full-screen transparent native dialog: actual targets show through the spotlight. */
+.guide{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;color:var(--ink);overflow:hidden}
+.guide::backdrop{background:transparent}
+.guide-spotlight{position:absolute;pointer-events:none;border:2px solid var(--ink);border-radius:5px;box-shadow:0 0 0 9999px rgba(255,255,255,.78)}
+.guide-pointer{position:absolute;width:10px;height:10px;background:#fff;border:1px solid var(--ink);transform:rotate(45deg)}
+.guide-panel{position:absolute;box-sizing:border-box;width:min(calc(100vw - 24px),300px);max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--ink);padding:18px;background:#fff;text-align:left;box-shadow:0 4px 24px #00000014}
+.guide-hint{font-size:12px;line-height:1.4;color:var(--grey);margin:12px 0 0}
+.guide .guide-label{margin:0 0 14px}
+.guide-title{font-family:var(--label);font-size:20px;font-weight:500;letter-spacing:.06em;margin:0}
+.guide-step p{margin:10px auto 0;max-width:30ch;font-size:15px;line-height:1.5}
+.guide-dots{display:flex;justify-content:center;gap:8px;margin:20px 0 0}
+.guide-dots span{width:6px;height:6px;border-radius:50%;border:1px solid var(--ink)}
+.guide-dots span.on{background:var(--ink)}
+.guide-actions{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+.guide-actions .button{min-width:96px}
+@media(prefers-reduced-motion:no-preference){
+  .guide[open] .guide-panel{animation:guide-fade .22s ease-out}
+  .guide-step:not([hidden]){animation:guide-fade .2s ease-out}
+}
+@keyframes guide-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes guide-fade{from{opacity:0}to{opacity:1}}
+
+/* Review 2026-10-31: names keep their written case so the brand reads "Rei's", never "rei's". */
+.rei-card h2,.rail-list a{text-transform:none}
+
+/* Invitation details: date and time remain separate from the quieter venue line. */
+.night-label .invite-date{font-family:var(--serif, 'Newsreader', Georgia, serif);font-size:clamp(24px, 3vw, 30px);line-height:1.25;letter-spacing:0;text-transform:none;color:var(--ink);margin:12px 0 0}
+.night-label .invite-time{font-size:21px;line-height:1.4;letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
+.night-label .invite-location{font-size:14px;line-height:1.5;letter-spacing:0;text-transform:none;color:var(--grey);margin:10px 0 0;max-width:30ch}
+
+/* Event details: deliberate lines instead of a long run of dot-separated text. */
+.venue-stack{display:inline-flex;flex-direction:column;gap:2px;max-width:100%;line-height:1.5;text-decoration:none}
+.venue-stack span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.venue-stack .venue-name{margin-bottom:3px}
+.night-label .invite-location{max-width:none;margin-top:18px}
+.garden-event-details{margin:12px auto 0;text-align:center}
+.garden-event-date{margin:0 0 8px}
+.garden-event-location{margin:0;font-family:var(--serif, 'Newsreader', Georgia, serif);font-size:15px;line-height:1.5;letter-spacing:0;text-transform:none;color:var(--grey)}
+.garden-intro .price-note{margin-top:14px}
+
+/* VIP is an invitation presentation, never an authorization role. */
+body.vip-entry{--ink:#fff;--grey:#c7c7c7;--muted:#c7c7c7;--line:#444;--paper:#0b0b0b;background:#0b0b0b;color:#fff;color-scheme:dark}
+.vip-entry .wreath{filter:invert(1)}
+.vip-entry .button{background:#fff;color:#0b0b0b;border-color:#fff}
+.vip-entry .entry-card,.vip-entry .entry-door{background:transparent}
+.vip-entry .entry-check .sent-email{color:#fff}
+.vip-entry input:autofill{-webkit-text-fill-color:#fff;box-shadow:0 0 0 1000px #0b0b0b inset}
+.vip-label{font-family:var(--label);font-size:11px;letter-spacing:.25em;text-transform:uppercase;margin:0 0 24px}

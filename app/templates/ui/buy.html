@@ -1,0 +1,13 @@
+
+<h1 class="q">bring this Rei home.</h1>
+<img class="product" src="{{ unit.colorway.photo_path }}" alt="{{ unit.colorway.style.name }} in {{ unit.colorway.name }}">
+<dl>
+<div><dt>Rei</dt><dd>{{ unit.colorway.public_name }}</dd></div>
+{% if not pooled_checkout %}<div><dt>edition</dt><dd>№ {{ unit.edition }}</dd></div>{% endif %}
+<div><dt>exclusive pop-up price</dt><dd>{{ unit.colorway.currency }} {{ '%.2f'|format(unit.colorway.price_cents / 100) }}</dd></div>
+</dl>
+{% with color=unit.colorway %}{% include "_designer_notes.html" %}{% endwith %}
+
+{% if unit.colorway.hex %}<svg class="band" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="100" height="8" fill="{{ unit.colorway.hex }}"/></svg>{% endif %}
+<form method="post" action="/buy/{{ unit.chip_id }}" class="buy-confirm"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button wide" type="submit">continue to checkout</button></form>
+<p class="note">{% if pooled_checkout %}Free pickup. After payment, tap the card on your bag to claim it with your checkout email.{% else %}Use your checkout email to claim this Rei.{% endif %}</p>

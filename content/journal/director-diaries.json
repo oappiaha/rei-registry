@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "source_id": "gid://shopify/Article/609495449917",
+      "source_url": "https://shop.reibyrei.com/blogs/journal/director-diaries-1-why-toe-socks",
+      "slug": "director-diaries-1-why-toe-socks",
+      "title": "Director Diaries #1: Why Toe Socks?",
+      "body": "Why NOT Toe Socks?",
+      "author": "Rei .",
+      "published_at": "2025-02-03T07:36:00Z",
+      "video_url": "https://www.youtube.com/shorts/1YZNPR6RvUg",
+      "cover": {
+        "file": "director-diaries-1.jpg",
+        "sha256": "9d60f84db404dfb5b010eb09c516d4316d1f08d258a261f652ee3c58884131f1",
+        "alt": "Director Diaries #1: Why Toe Socks?"
+      }
+    }
+  ]
+}

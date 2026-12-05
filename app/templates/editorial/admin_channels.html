@@ -1,0 +1,67 @@
+{#- Admin channel list. Context: channels (list of {key,label,number,tagline,color,version,film_count}), csrf, error, message. Every key is optional. -#}
+{%- set items = channels or [] -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Channels · Content · rei by Rei</title>
+<link rel="stylesheet" href="/static/editorial-admin.css">
+</head>
+<body class="ea-body">
+<a class="ea-skip" href="#main">Skip to content</a>
+<header class="ea-top">
+  <a class="ea-brand" href="/admin" aria-label="Admin home"><img src="/static/rei-logo.webp" alt="" width="26" height="26"><span>rei by Rei · private admin</span></a>
+  <nav class="ea-nav" aria-label="Admin">
+    <a href="/admin">Guest list</a>
+    <a href="/admin/content" aria-current="page">Content</a>
+    <a href="/you">You</a>
+  </nav>
+</header>
+<main id="main" class="ea-main">
+  <p class="ea-crumb"><a href="/admin/content">← All content</a></p>
+  <div class="ea-titlebar">
+    <div>
+      <h1 class="ea-h1">Channels</h1>
+      <p class="ea-lede">The channels on Rei TV. A channel with no published film is off air.</p>
+    </div>
+    <div class="ea-titlebar-actions">
+      <a class="ea-btn ea-btn-primary" id="channel-new" href="/admin/content/channels/new">+ New channel</a>
+    </div>
+  </div>
+
+  {% if message %}<p class="ea-notice" role="status">{{ message }}</p>{% endif %}
+  {% if error %}<p class="ea-alert" role="alert"><strong>{{ error }}</strong></p>{% endif %}
+
+  {% if not items %}
+  <section class="ea-empty" aria-labelledby="empty-title">
+    <h2 id="empty-title">No channels yet</h2>
+    <p>Add a channel, then choose it when you add a video.</p>
+    <div class="ea-empty-actions"><a class="ea-btn ea-btn-primary" href="/admin/content/channels/new">Add the first channel</a></div>
+  </section>
+  {% else %}
+  <p class="ea-counts"><strong>{{ items|length }}</strong> {{ 'channel' if items|length == 1 else 'channels' }}</p>
+  <ul class="ea-list" id="channel-list">
+    {%- for c in items|sort(attribute='number') %}
+    <li class="ea-row ea-chrow" data-channel="{{ c.key }}">
+      <a class="ea-row-thumb ea-chthumb" href="/admin/content/channels/{{ c.key }}/edit" tabindex="-1" aria-hidden="true"><span class="ea-chnum">{{ '%02d'|format(c.number|int) }}</span><i class="ea-swatch" data-color="{{ c.color or '#9a9c9a' }}"></i></a>
+      <div class="ea-row-main">
+        <h3 class="ea-row-title"><a href="/admin/content/channels/{{ c.key }}/edit">{{ c.label }}</a></h3>
+        <p class="ea-row-meta">
+          <span>Channel {{ '%02d'|format(c.number|int) }}</span>
+          {% if c.film_count %}<span class="ea-badge is-published">{{ c.film_count }} {{ 'film' if c.film_count == 1 else 'films' }}</span>{% else %}<span class="ea-badge is-draft">No films</span>{% endif %}
+        </p>
+        {% if c.tagline %}<p class="ea-row-sub">{{ c.tagline }}</p>{% endif %}
+      </div>
+      <div class="ea-row-actions">
+        <a class="ea-btn ea-btn-primary" href="/admin/content/channels/{{ c.key }}/edit">Edit<span class="ea-sr"> {{ c.label }}</span></a>
+      </div>
+    </li>
+    {%- endfor %}
+  </ul>
+  {% endif %}
+</main>
+<script src="/static/editorial-admin.js" defer></script>
+</body>
+</html>
