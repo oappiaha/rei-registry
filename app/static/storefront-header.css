@@ -1,7 +1,9 @@
 /* World, TV and Journal share the shop's header: the wreath centred, shop/about on the left, TV/Journal on
    the right, in the storefront's .menu-btn ovals (40px tall, 16px sides, fully round, soft shadow).
    Black and white only. The three registry tabs stay in .registry-nav inside this header (motion.css fixes
-   them to the bottom). Loaded only by the pages that opt in, so Atlas and account/entry pages are untouched. */
+   them to the bottom). Loaded only by the pages that opt in, so Atlas and account/entry pages are untouched.
+   Phones (<=767px) mirror the shop's compact row once storefront-header.js has marked <html>: menu oval
+   left, the same 48px wreath centred, cart oval right, one 72px row; the four links move into a dialog. */
 @font-face{font-family:StoreSans;src:url('/static/storefront/okine-light.woff2') format('woff2');font-style:normal;font-weight:300;font-display:swap}
 .site-head.store-head{position:relative;z-index:25;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;width:100%;max-width:2000px;min-height:88px;margin:0 auto;padding:12px clamp(16px,2.5vw,48px);border:0;background:#fff}
 .store-links{display:flex;align-items:center;gap:clamp(12px,2.3vw,40px);min-width:0}
@@ -18,7 +20,7 @@
 .store-pill[aria-current=page]::after{content:"";position:absolute;left:50%;bottom:5px;width:12px;height:1px;margin-left:-6px;background:currentColor}
 .store-pill:focus-visible,.store-brand:focus-visible{outline:2px solid #000;outline-offset:3px}
 @media(min-width:1024px){.store-brand img{height:60px}}
-/* phones: the wreath on its own row, the four ovals on the next (no hamburger, nothing hidden) */
+/* phones without JavaScript: the wreath on its own row, the four ovals on the next (nothing hidden) */
 @media(max-width:699px){
   .site-head.store-head{grid-template-columns:auto auto;justify-content:space-between;gap:6px 12px;min-height:0;padding:8px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top))}
   .store-brand{grid-column:1/-1;grid-row:1;justify-self:center}
@@ -27,4 +29,39 @@
   .store-links{gap:12px}
 }
 @media(max-width:359px){.store-links{gap:8px}}
-@media(prefers-reduced-motion:reduce){.store-pill{transition:none}}
+
+/* ---------- compact phone row: menu | wreath | cart (shop .header: 72px, 16px sides) ---------- */
+/* A 44px tap box around the shop's 40px oval, so the row and ovals match the shop exactly. */
+.store-menu-toggle,.store-cart,.store-menu{display:none}
+.store-tap{position:relative;align-items:center;justify-content:center;min-width:44px;height:44px;margin:0;padding:0;border:0;border-radius:9999px;background:none;color:#000;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit}
+.store-oval{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:40px;padding:8px 16px;border-radius:9999px;background:#fff;color:#000;
+  box-shadow:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);transition:box-shadow .15s ease,background-color .15s ease}
+.store-oval svg{display:block;width:24px;height:24px}
+.store-oval img{display:block;width:20px;height:20px;object-fit:contain}
+.store-tap:hover .store-oval{background:rgb(255 255 255/.8);box-shadow:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.1)}
+.store-tap:focus-visible{outline:none}
+.store-tap:focus-visible .store-oval{outline:2px solid #000;outline-offset:2px}
+@media(max-width:767px){
+  html.store-menu-js .site-head.store-head{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);justify-content:stretch;gap:0 12px;min-height:calc(72px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+  html.store-menu-js .store-head .store-links{display:none}
+  html.store-menu-js .store-menu-toggle{display:inline-flex;grid-column:1;grid-row:1;justify-self:start}
+  html.store-menu-js .store-head .store-brand{grid-column:2;grid-row:1;justify-self:center}
+  html.store-menu-js .store-head .store-brand img{height:48px}
+  html.store-menu-js .store-cart{display:inline-flex;grid-column:3;grid-row:1;justify-self:end}
+}
+
+/* ---------- the menu: the shop's aside (white panel from the right over a pale veil) ---------- */
+html.store-menu-open,html.store-menu-open body{overflow:hidden}
+.store-menu[open]{display:block;position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgb(253 252 251/.6);color:#000;overflow:hidden;overscroll-behavior:contain;transition:opacity .2s ease}
+.store-menu::backdrop{background:transparent}
+.store-menu-panel{position:absolute;top:0;right:0;bottom:0;display:flex;flex-direction:column;width:100%;max-width:500px;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left));background:#fff;box-shadow:0 0 50px rgb(0 0 0/.3);overflow-y:auto;overscroll-behavior:contain;transition:transform .2s ease-in-out}
+.store-menu-top{display:flex;align-items:center;flex:none;min-height:72px}
+.store-menu-close{display:inline-flex}
+.store-menu-links{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:16px 0 72px}
+.store-menu-links a{display:flex;align-items:center;justify-content:center;min-width:120px;min-height:48px;padding:0 24px;color:#000;text-decoration:none;font:300 16px/48px StoreSans,Arial,sans-serif;border-radius:9999px}
+.store-menu-links a[aria-current=page]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.store-menu-links a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.store-menu-links a:focus-visible{outline:2px solid #000;outline-offset:-2px}
+@starting-style{.store-menu[open]{opacity:0}.store-menu[open] .store-menu-panel{transform:translateX(100%)}}
+
+@media(prefers-reduced-motion:reduce){.store-pill,.store-oval,.store-menu[open],.store-menu-panel{transition:none}}

@@ -1,8 +1,12 @@
 {# World, TV and Journal share the storefront's header (styles: /static/storefront-header.css). Context:
    store_current ('tv' | 'journal' | none) marks the current destination; show_nav and current drive the
    registry tabs exactly as _header.html does. Store links are canonical; the private review gateway alone
-   rewrites them for its fixture. Keep .site-head and .registry-nav: Watch big and motion code use them. #}
+   rewrites them for its fixture. Keep .site-head and .registry-nav: Watch big and motion code use them.
+   Phones (<=767px, with /static/storefront-header.js) mirror the shop's compact row: menu, wreath, cart.
+   The menu dialog repeats the four links; without JavaScript the four ovals stay visible instead. The cart
+   is a plain link to the shop's cart: World cannot read the shop's cart, so it shows no count. #}
 <header class="site-head store-head">
+  <button class="store-menu-toggle store-tap" type="button" aria-label="Open menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="store-menu"><span class="store-oval" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg></span></button>
   <nav class="store-links store-left" aria-label="Shop">
     <a class="store-pill" data-native-navigation href="https://reibyrei.com/collections/all">shop</a>
     <a class="store-pill" data-native-navigation href="https://reibyrei.com/about">about</a>
@@ -12,5 +16,17 @@
     <a class="store-pill" href="/tv" aria-label="TV"{% if store_current|default(none) == 'tv' %} aria-current="page"{% endif %}><img src="/static/storefront/tv.webp" width="20" height="20" alt=""></a>
     <a class="store-pill" href="/journal" aria-label="Journal"{% if store_current|default(none) == 'journal' %} aria-current="page"{% endif %}><img src="/static/storefront/journal.webp" width="20" height="20" alt=""></a>
   </nav>
+  <a class="store-cart store-tap" data-native-navigation href="https://reibyrei.com/cart" aria-label="Cart"><span class="store-oval"><img src="/static/storefront/cart.webp" width="20" height="20" alt=""></span></a>
+  <dialog class="store-menu" id="store-menu" aria-label="Menu">
+    <div class="store-menu-panel">
+      <div class="store-menu-top"><button class="store-menu-close store-tap" type="button" aria-label="Close menu"><span class="store-oval" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg></span></button></div>
+      <nav class="store-menu-links" aria-label="Menu links">
+        <a data-native-navigation href="https://reibyrei.com/collections/all">shop</a>
+        <a data-native-navigation href="https://reibyrei.com/about">about</a>
+        <a href="/tv"{% if store_current|default(none) == 'tv' %} aria-current="page"{% endif %}>tv</a>
+        <a href="/journal"{% if store_current|default(none) == 'journal' %} aria-current="page"{% endif %}>journal</a>
+      </nav>
+    </div>
+  </dialog>
   {% if show_nav %}<nav class="registry-nav" aria-label="registry"><a href="/world" {% if current in ['world', 'tv', 'garden'] %}aria-current="page"{% endif %}>the world</a><a href="/atlas" {% if current == 'atlas' %}aria-current="page"{% endif %}>atlas</a><a href="/you" {% if current == 'you' %}aria-current="page"{% endif %}>you</a></nav>{% endif %}
 </header>

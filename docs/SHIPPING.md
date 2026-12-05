@@ -13,4 +13,12 @@ Before a production release, review migrations0016–0018, durable media transfe
 
 
 ## Journal and optional phone review · 2026-12-05
-Dedicated Journal renderer and click-to-play video, shared allowlisted embeds, preserved galleries, full-width article headings. Optional international signup phone with inline validation, pending→email-proven-account persistence and erasure cleanup; no SMS permission inferred. Migration0019 and updated lock required before rollout.126 backend tests,77 independent Chrome/WebKit browser checks plus Claude UI checks pass; real video frames and local confirmation readback verified. Production unchanged; review branch only.
+Dedicated Journal renderer and click-to-play video, shared allowlisted embeds, preserved galleries, full-width article headings. Optional international signup phone with inline validation, pending→email-proven-account persistence and erasure cleanup; no SMS permission inferred. Migration 0019 and updated lock required before rollout.126 backend tests,77 independent Chrome/WebKit browser checks plus Claude UI checks pass; real video frames and local confirmation readback verified. Production unchanged; review branch only.
+
+
+## Mobile flow review · 2026-12-05
+At widths below 768px, World/Journal/TV/You share the storefront’s 72px menu–wreath–cart row. Desktop keeps its four ovals; no-JavaScript visitors retain working links. The native modal menu traps focus, closes on navigation/rotation/Back, restores focus and clears scroll locks. Cart is a canonical storefront link with no invented cross-domain count. Shared transition and TV playback code remain unchanged.
+
+Root acceptance: 52 header checks across 320/390/430/640/767/768/844/1440 in Chrome and WebKit; 140 integrated checks across three phone widths, including actual Journal video frames, real TV clips, Skip/Back/LIVE, fullscreen rotation, bottom tabs, signup and Shop/cart return navigation; 18 Atlas touch/zoom/marker checks; authenticated You in both engines; a genuine Chromium back-forward-cache restore. 60 focused Python tests pass. Claude Code separately verified the header/menu. These are browser emulations, not a physical iPhone.
+
+Review branches only; production, customer data, Shopify, payments and messaging unchanged. The private preview blocks writes and uses a read-only catalog/cart fixture; real checkout is outside this UI acceptance. Migration 0019 remains required for the earlier optional phone change before production rollout.
