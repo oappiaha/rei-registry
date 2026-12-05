@@ -93,6 +93,9 @@ def test_journal_only_story_has_real_detail_but_does_not_fill_world(desk):  # no
     assert client.get("/api/editorial/content").json()["stories"] == []
     story = boot(client.get("/journal"))["content"]["stories"][0]
     assert story["url"] == "/journal/director-diary"
+    assert story["embedUrl"] == "https://www.youtube-nocookie.com/embed/1YZNPR6RvUg?rel=0"
+    assert story["videoProvider"] == "youtube"
+    assert story["videoAspect"] == "16/9"
     detail = client.get(story["url"])
     assert detail.status_code == 200
     assert "youtube-nocookie.com/embed/1YZNPR6RvUg" in detail.text
@@ -164,3 +167,58 @@ def test_reviewed_import_dry_run_and_replay_preserve_editorial_work(desk):  # no
         row.details = {"source_id": "another-source"}
     with factory() as db, pytest.raises(ValueError, match="already belongs"):
         import_packet(db, media, packet, apply=True)
+
+
+@pytest.mark.parametrize(
+    "url,expected,aspect",
+    [
+        (
+            "https://www.youtube.com/shorts/1YZNPR6RvUg",
+            "youtube-nocookie.com/embed/1YZNPR6RvUg",
+            "9/16",
+        ),
+        ("https://vimeo.com/12345678", "player.vimeo.com/video/12345678", "16/9"),
+        ("https://evil.example/embed", "", "16/9"),
+    ],
+)
+def test_journal_player_uses_provider_allowlist(desk, url, expected, aspect):  # noqa: F811
+    client, factory, _, _ = desk
+    with factory() as db, db.begin():
+        db.add(
+            EditorialEntry(
+                kind="world",
+                slug="player-test",
+                title="Player test",
+                status="published",
+                video_url=url,
+                details={"journal_only": True},
+                updated_by="test",
+                published_at=now(),
+            )
+        )
+    story = boot(client.get("/journal"))["content"]["stories"][0]
+    assert expected in story["embedUrl"] if expected else story["embedUrl"] == ""
+    assert story["videoAspect"] == aspect
+    assert not boot(client.get("/world"))["content"]["stories"]
+
+
+def test_video_cover_does_not_consume_first_gallery_photo(desk):  # noqa: F811
+    client, factory, _, _ = desk
+    with factory() as db, db.begin():
+        db.add(
+            EditorialEntry(
+                kind="world",
+                slug="video-with-still",
+                title="Video and photo",
+                status="published",
+                video_url="https://youtu.be/1YZNPR6RvUg",
+                cover_file="a" * 32 + ".webp",
+                gallery_files=["b" * 32 + ".webp"],
+                details={"journal_only": True},
+                updated_by="test",
+                published_at=now(),
+            )
+        )
+    story = boot(client.get("/journal"))["content"]["stories"][0]
+    assert story["videoPoster"] == "/media/editorial/" + "a" * 32 + ".webp"
+    assert story["photos"][0]["src"] == "/media/editorial/" + "b" * 32 + ".webp"

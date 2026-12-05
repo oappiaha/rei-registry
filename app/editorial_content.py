@@ -10,6 +10,7 @@ from sqlalchemy.orm import selectinload
 
 from app.editorial_channels import channel_catalog
 from app.editorial_media import media_view
+from app.editorial_video import video_source
 from app.identity import now
 from app.models import EditorialEntry
 
@@ -256,6 +257,10 @@ def content_for(db, preview=None, *, drafts=False, series=None, journal=False):
                     "showQuote": False,
                 }
             ]
+        try:
+            provider, embed = video_source(r.video_url)
+        except ValueError:
+            provider, embed = "", ""
         stories.append(
             {
                 "id": r.slug,
@@ -266,6 +271,12 @@ def content_for(db, preview=None, *, drafts=False, series=None, journal=False):
                 "body": r.body or r.summary,
                 "quote": meta.get("quote", ""),
                 "photos": images,
+                "videoProvider": provider,
+                "embedUrl": embed,
+                "videoPoster": "/media/editorial/" + r.cover_file if r.cover_file else "",
+                "videoAspect": "9/16"
+                if provider == "youtube" and "/shorts/" in (r.video_url or "")
+                else "16/9",
                 "url": f"/{'journal' if meta.get('journal_only') else 'world'}/{r.slug}",
             }
         )

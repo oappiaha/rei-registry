@@ -22,10 +22,10 @@
 <link rel="stylesheet" href="/static/style.css?v=compact-20261021">
 <link rel="stylesheet" href="/static/motion.css?v=viewport-tabs-20261205-v2"><script src="/static/motion.js?v=viewport-tabs-20261205-v2"></script><link rel="expect" href="#motion-ready" blocking="render">
 <link rel="stylesheet" href="/static/storefront-header.css?v=shared-header-20261205">
-<link rel="stylesheet" href="/static/world.css?v=journal-diaries-20261205">
+<link rel="stylesheet" href="/static/world.css?v=journal-video-20261205-v3">
 {# Build the data-driven content before a cross-document snapshot can be taken.
    Otherwise the incoming picture is an empty masthead until the module runs. #}
-<script type="module" blocking="render" src="/static/world.js?v=journal-diaries-20261205"></script>
+<script type="module" blocking="render" src="/static/world.js?v=journal-video-20261205-v3"></script>
 </head>
 <body>
 {% with show_nav=true, current='world', storefront_header=true, store_current=('journal' if journal else none), viewer=viewer|default(none) %}{% include '_header.html' %}{% endwith %}

@@ -17,6 +17,14 @@ const aspectOf = (v) => (/^\d{1,3}\/\d{1,3}$/.test(str(v)) ? str(v) : '4/5');
 const ratio = (a) => { const [w, h] = a.split('/').map(Number); return h ? w / h : 0.8; };
 const focusOf = (v) => (/^[\d.]+%? [\d.]+%?$|^(center|top|bottom|left|right)( (center|top|bottom|left|right))?$/.test(str(v)) ? str(v) : '50% 50%');
 const pad2 = (n) => String(n).padStart(2, '0');
+// A story's video: only https embeds on the two hosts the page's CSP frame-src allows. Anything else is ignored.
+function embedOf(raw) {
+  let u; try { u = new URL(str(raw)); } catch (e) { return null; }
+  if (u.protocol !== 'https:' || u.username || u.password || u.port) return null;
+  if (u.hostname === 'www.youtube-nocookie.com' && /^\/embed\/[A-Za-z0-9_-]{6,20}$/.test(u.pathname)) return { provider: 'youtube', href: u.href };
+  if (u.hostname === 'player.vimeo.com' && /^\/video\/\d{1,12}$/.test(u.pathname)) return { provider: 'vimeo', href: u.href };
+  return null;
+}
 
 function h(tag, props, ...kids) {
   const n = doc.createElement(tag);
@@ -73,6 +81,7 @@ function readBoot() {
     id: str(x?.id) || `room-${i + 1}`, title: str(x?.title), place: str(x?.place), date: str(x?.date),
     dateLabel: str(x?.dateLabel), body: typeof x?.body === 'string' ? x.body.trim() : '', quote: str(x?.quote),
     url: /^\/(world|journal)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(str(x?.url)) ? str(x.url) : '',
+    poster: str(x?.videoPoster), embed: embedOf(x?.embedUrl), videoAspect: /^\d{1,2}\/\d{1,2}$/.test(str(x?.videoAspect)) ? str(x.videoAspect) : '',
     photos: arr(x?.photos).map((p) => ({
       src: str(p?.src), alt: str(p?.alt), aspect: aspectOf(p?.aspect), caption: str(p?.caption), showQuote: p?.showQuote === true,
     })).filter((p) => p.src),
@@ -678,6 +687,72 @@ function renderArchive(S) {
   return { sec, api: { onScroll, measure } };
 }
 
+/* ---------- Journal: its own editorial page ---------- */
+// Each entry: date and a full-width title, then text beside the primary media (stacked on phones).
+// A video plays inline only after an explicit Play; still photos keep the image viewer. No invented numbering.
+function renderJournalEntry(s) {
+  const date = dateText(s);
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : /^\d{4}-\d{2}-\d{2}$/.test(s.dateLabel) ? s.dateLabel : '';
+  const meta = [s.place, date].filter(Boolean);
+  const paras = s.body ? s.body.split(/\n{2,}/).map((t) => t.trim()).filter(Boolean) : [];
+  const titleId = `room-${s.id}-h`;
+  let stills = s.photos;
+  let media = null, vertical = false;
+  if (s.embed) {
+    const poster = s.poster ? { src: s.poster } : null;
+    stills = s.photos.filter((p) => p.src !== s.poster);
+    // The frame follows the server's videoAspect (e.g. 9/16 for a vertical short); without one, 16:9.
+    const aspect = s.videoAspect || '16/9';
+    vertical = ratio(aspect) < 1;
+    const img = poster ? h('img', { src: poster.src, alt: '', decoding: 'async' }) : null;
+    if (img) img.addEventListener('error', () => img.remove());
+    const play = h('button', { type: 'button', class: 'jr-play', 'aria-label': `Play video: ${s.title || 'Journal video'}` },
+      img, h('span', { class: 'jr-play-label', 'aria-hidden': 'true' }, h('span', { class: 'jr-play-icon' }, playIcon()), 'Play video'));
+    media = h('figure', { class: 'jr-media is-video' + (vertical ? ' is-vertical' : ''), vars: { '--jr-ar': aspect } }, play);
+    play.addEventListener('click', () => {
+      const u = new URL(s.embed.href);
+      u.searchParams.set('autoplay', '1');
+      if (s.embed.provider === 'youtube') u.searchParams.set('playsinline', '1');
+      const frame = h('iframe', {
+        class: 'jr-frame', src: u.href, title: `${s.title || 'Journal'} (video)`,
+        allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true,
+        referrerpolicy: 'strict-origin-when-cross-origin',
+      });
+      play.replaceWith(frame);
+      media.classList.add('is-playing');
+      frame.focus();
+    });
+  }
+  let gallery = null;
+  if (stills.length) {
+    const set = stills.map((p, k) => ({ key: `${s.id}:${k}`, src: p.src, alt: p.alt, caption: p.caption || s.title }));
+    gallery = h('div', { class: 'jr-gallery' + (stills.length === 1 ? ' is-one' : '') }, stills.map((p, k) => {
+      const img = h('img', { src: p.src, alt: p.alt, loading: 'lazy', decoding: 'async', vars: { '--ar': p.aspect } });
+      const b = h('button', { type: 'button', class: 'jr-still', 'aria-label': `Open image ${k + 1} of ${stills.length}${p.alt ? ': ' + p.alt : ''}`, data: { lbKey: set[k].key }, vars: { '--ar': p.aspect } }, img);
+      img.addEventListener('error', () => { b.replaceChildren(h('span', { class: 'wd-label', text: 'image unavailable' })); });
+      return h('figure', { class: 'jr-fig' }, b, p.caption && h('figcaption', { text: p.caption }));
+    }));
+    gallery.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-lb-key]');
+      if (b) Lightbox.open(set, set.findIndex((x) => x.key === b.dataset.lbKey), b);
+    });
+  }
+  const side = media || gallery ? h('div', { class: 'jr-side' }, media, gallery) : null;
+  return h('article', { class: 'jr-entry' + (side ? '' : ' is-text') + (vertical ? ' is-vertical' : ''), id: `room-${s.id}`, 'aria-labelledby': titleId },
+    h('header', { class: 'jr-head' },
+      meta.length && h('p', { class: 'jr-meta' }, s.place && h('span', { text: s.place }), s.place && date && ' · ', date && (iso ? h('time', { datetime: iso, text: date }) : h('span', { text: date }))),
+      h('h2', { class: 'jr-title', id: titleId, text: s.title || 'Untitled' })),
+    h('div', { class: 'jr-text' },
+      paras.map((t) => h('p', { class: 'jr-p', text: t })),
+      s.quote && h('p', { class: 'jr-quote', text: s.quote }),
+      s.url && h('p', { class: 'jr-more' }, h('a', { class: 'wd-link', href: s.url, text: 'Read →' }))),
+    side);
+}
+function renderJournal(S) {
+  if (!S.stories.length) return null;
+  return h('section', { class: 'jr', 'aria-label': 'Journal entries' }, S.stories.map(renderJournalEntry));
+}
+
 /* ---------- page ---------- */
 function main() {
   const root = doc.getElementById('world-root');
@@ -690,7 +765,7 @@ function main() {
   const films = journal ? null : renderFilms(S);
   const door = journal ? null : renderDoorway(S);
   if (!journal) parts.push(season, films, door);
-  const arch = renderArchive(S);
+  const arch = journal ? { sec: renderJournal(S), api: null } : renderArchive(S);
   parts.push(arch.sec);
   if (!season && !films && !door && !arch.sec) {
     // Nothing published: one quiet line, no placeholder media, cards or off-air screen.
@@ -700,15 +775,13 @@ function main() {
   root.replaceChildren(...parts.filter(Boolean));
   root.removeAttribute('aria-live');
   root.dataset.ready = '1';
-  if (arch.api) {
-    arch.api.measure();
-    if (location.hash) {
-      let target = location.hash.slice(1);
-      try { target = decodeURIComponent(target); } catch (e) { /* Invalid external fragment: leave the archive usable. */ }
-      const t = doc.getElementById(target);
-      if (t && t.classList.contains('wd-room')) requestAnimationFrame(() => t.scrollIntoView({ block: 'start' }));
-    }
-    arch.api.onScroll();
+  if (arch.api) arch.api.measure();
+  if (arch.sec && location.hash) {
+    let target = location.hash.slice(1);
+    try { target = decodeURIComponent(target); } catch (e) { /* Invalid external fragment: leave the page usable. */ }
+    const t = doc.getElementById(target);
+    if (t && (t.classList.contains('wd-room') || t.classList.contains('jr-entry'))) requestAnimationFrame(() => t.scrollIntoView({ block: 'start' }));
   }
+  if (arch.api) arch.api.onScroll();
 }
 main();
