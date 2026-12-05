@@ -34,3 +34,9 @@ Claude Code verified 47 focused browser checks. Root independently verified 78 C
 Missing records now use the shared storefront header, a compact centered message and 48px recovery buttons. The World is always available; signed-in visitors can open Your Rei’s and signed-out visitors return to the shop. Valid NFC and colorway pages are unchanged.
 
 Claude Code checked 112 browser cases; root independently checked 76 Chrome/WebKit cases at 320/390/1440px, including actual World/shop/You recovery and Back, keyboard, reduced motion, no-JS links and the private preview write barriers. Six focused record tests pass. A pre-existing test fixture mismatch was corrected by explicitly giving the sample bag AW26 before checking its permanent Season 1 label; privacy assertions remain intact. Production unchanged; review branch only.
+
+
+## Centered Journal portrait films · 2026-12-05
+Portrait Journal entries now use full-width title → centered video → centered short copy and Read link at every width. Landscape films, galleries and text-only articles retain their layouts. Only scoped CSS and its stylesheet cache key changed.
+
+Claude Code implemented and checked the UI in an isolated worktree/runtime. An independent verifier exercised Chrome/WebKit at 320/390/1440px, actual Read/detail/Back navigation and landscape/text/gallery variants. Root confirmed exact centering, text order, no overflow and the correct player through the retained private preview on phone and desktop. Chrome video frames advance after Play; WebKit opens the embedded player but requires a second tap on YouTube Play before frames advance. That player behavior is outside this CSS change and remains a known limitation. Production unchanged; review branch only.
