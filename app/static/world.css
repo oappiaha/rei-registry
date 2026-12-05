@@ -21,6 +21,9 @@ main.wd{container:wd/inline-size;max-width:var(--max);padding-top:clamp(24px,4.5
 /* ---------- masthead ---------- */
 .wd-masthead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 24px;padding-bottom:clamp(14px,2.4cqw,24px);border-bottom:1px solid var(--line)}
 .wd-title{font-family:ReiCaslon,Georgia,serif;font-weight:400;font-size:clamp(46px,8cqw,96px);line-height:.95;letter-spacing:-.01em;margin:0}
+/* phones (the compact header's breakpoint): The World's title sits centred under the centred wreath.
+   The Journal masthead and every wider screen keep the title on the left. */
+@media(max-width:767px){main.wd:not([data-journal]) .wd-masthead{justify-content:center;text-align:center}}
 .wd-voice{font-family:var(--voice);font-style:italic;font-size:clamp(16px,1.6cqw,19px);color:var(--grey);margin:0}
 .wd-admin-row{margin:6px 0 0}
 .wd-nojs{padding:24px 0;border-bottom:1px solid var(--line)}
@@ -129,6 +132,15 @@ main.wd{container:wd/inline-size;max-width:var(--max);padding-top:clamp(24px,4.5
 /* nothing published: one quiet line, centred in the room, no placeholder media */
 .wd-empty.is-page{display:flex;align-items:center;justify-content:center;min-height:clamp(200px,40vh,420px);padding:clamp(40px,8cqw,96px) 0;text-align:center}
 .wd-empty .wd-link{margin-top:10px}
+/* The World with nothing published: the wreath turns slowly above rei TV and Atlas. An ornament, not a
+   progress signal; it holds still under reduced motion. */
+.wd-empty.is-idle{flex-direction:column;gap:clamp(20px,3cqw,32px)}
+.wd-idle-mark{width:clamp(96px,12cqw,136px);height:auto;animation:wd-idle-turn 18s linear infinite}
+.wd-idle-links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.wd-idle-link{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0;padding:0 22px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:400 13px/1 var(--label);letter-spacing:.08em;text-decoration:none}
+.wd-idle-link:hover{background:var(--ink);color:#fff}
+.wd-idle-link:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@keyframes wd-idle-turn{to{transform:rotate(1turn)}}
 
 /* ---------- Journal: its own editorial page ---------- */
 /* date and a full-width title; text beside the primary media on wide screens, stacked on phones */
@@ -223,4 +235,5 @@ html.wd-lb-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   .wd-mat{transition:none}
   .wd-work:hover .wd-mat{transform:none}
+  .wd-idle-mark{animation:none}
 }

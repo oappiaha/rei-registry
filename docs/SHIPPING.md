@@ -22,3 +22,9 @@ At widths below 768px, World/Journal/TV/You share the storefront’s 72px menu�
 Root acceptance: 52 header checks across 320/390/430/640/767/768/844/1440 in Chrome and WebKit; 140 integrated checks across three phone widths, including actual Journal video frames, real TV clips, Skip/Back/LIVE, fullscreen rotation, bottom tabs, signup and Shop/cart return navigation; 18 Atlas touch/zoom/marker checks; authenticated You in both engines; a genuine Chromium back-forward-cache restore. 60 focused Python tests pass. Claude Code separately verified the header/menu. These are browser emulations, not a physical iPhone.
 
 Review branches only; production, customer data, Shopify, payments and messaging unchanged. The private preview blocks writes and uses a read-only catalog/cart fixture; real checkout is outside this UI acceptance. Migration 0019 remains required for the earlier optional phone change before production rollout.
+
+
+## World empty state · 2026-12-05
+The World heading is centered below 768px. Its empty state shows the existing wreath in a slow CSS turn above rei TV and Atlas links; reduced motion stops the turn. Both destinations remain available without JavaScript. Journal and populated World presentation stay unchanged, as do the shared header, tabs and transitions.
+
+Claude Code verified 47 focused browser checks. Root independently verified 78 Chrome/WebKit checks at 320/390/430/768/1440px, actual destination taps and Back, keyboard activation, reduced motion, no-JS navigation, Journal video preservation and browser-injected empty/populated negative cases. Fifteen focused Python tests pass. Production and all customer/provider data remain unchanged; review branch only. The private preview now supports its World entry directly.

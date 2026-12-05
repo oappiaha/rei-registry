@@ -753,6 +753,18 @@ function renderJournal(S) {
   return h('section', { class: 'jr', 'aria-label': 'Journal entries' }, S.stories.map(renderJournalEntry));
 }
 
+/* ---------- The World with nothing published ---------- */
+// The wreath idles above the two places that do have something. It is an ornament, not a progress
+// indicator: no status role, no "loading" words, still under reduced motion (world.css).
+// The noscript block in world.html repeats this markup for an empty World without JavaScript.
+function renderIdle() {
+  return h('section', { class: 'wd-empty is-page is-idle', 'aria-label': 'The World' },
+    h('img', { class: 'wd-idle-mark', src: '/static/rei-logo.webp', width: 549, height: 514, alt: '' }),
+    h('div', { class: 'wd-idle-links' },
+      h('a', { class: 'wd-idle-link', href: '/tv', text: 'rei TV' }),
+      h('a', { class: 'wd-idle-link', href: '/atlas', text: 'Atlas' })));
+}
+
 /* ---------- page ---------- */
 function main() {
   const root = doc.getElementById('world-root');
@@ -768,9 +780,11 @@ function main() {
   const arch = journal ? { sec: renderJournal(S), api: null } : renderArchive(S);
   parts.push(arch.sec);
   if (!season && !films && !door && !arch.sec) {
-    // Nothing published: one quiet line, no placeholder media, cards or off-air screen.
-    parts.push(h('section', { class: 'wd-empty is-page', 'aria-label': journal ? 'Journal' : 'The World' },
-      h('p', { class: 'wd-quiet', text: journal ? 'nothing in the journal yet.' : 'nothing has been hung yet.' })));
+    // Nothing published: the Journal keeps one quiet line; The World shows its idle wreath and links.
+    // No placeholder media, cards or off-air screen either way.
+    parts.push(journal
+      ? h('section', { class: 'wd-empty is-page', 'aria-label': 'Journal' }, h('p', { class: 'wd-quiet', text: 'nothing in the journal yet.' }))
+      : renderIdle());
   }
   root.replaceChildren(...parts.filter(Boolean));
   root.removeAttribute('aria-live');

@@ -2,11 +2,13 @@
    Context: content (sample-content.json shape; missing = empty strings/arrays; serverNow / epochMs / revision
    may be nested in content or passed as separate vars, either works), viewer / is_admin / canonical_url / preview (all optional).
    Everything visible is drawn by /static/world.js from the JSON block below; the noscript block is a
-   plain-text fallback. No sample titles, dates or media live in this template. #}
+   plain-text fallback. No sample titles, dates or media live in this template.
+   world_idle: The World with no season, stories or films. Without JavaScript it shows the same idle
+   wreath and rei TV / Atlas links as world.js does; the Journal fallback is not affected. #}
 {% set content = content or {} %}
 {% set journal = journal|default(false) %}
 {% set season = content.season or none %}
-{% set stories = content.stories or [] %}
+{% set stories = content.stories or [] %}{% set world_idle = not journal and not season and not stories and not content.films %}
 {% set boot = {'content': content, 'serverNow': serverNow|default(content.serverNow, true)|default(none), 'epochMs': epochMs|default(content.epochMs, true)|default(none), 'revision': revision|default(content.revision, true)|default(''), 'isAdmin': is_admin|default(false) and true or false, 'preview': preview|default(false) and true or false} %}
 <!doctype html>
 <html lang="en">
@@ -22,10 +24,10 @@
 <link rel="stylesheet" href="/static/style.css?v=compact-20261021">
 <link rel="stylesheet" href="/static/motion.css?v=viewport-tabs-20261205-v2"><script src="/static/motion.js?v=viewport-tabs-20261205-v2"></script><link rel="expect" href="#motion-ready" blocking="render">
 <link rel="stylesheet" href="/static/storefront-header.css?v=mobile-menu-20261205"><script src="/static/storefront-header.js?v=mobile-menu-20261205-v2"></script>
-<link rel="stylesheet" href="/static/world.css?v=journal-video-20261205-v3">
+<link rel="stylesheet" href="/static/world.css?v=world-empty-20261205">
 {# Build the data-driven content before a cross-document snapshot can be taken.
    Otherwise the incoming picture is an empty masthead until the module runs. #}
-<script type="module" blocking="render" src="/static/world.js?v=journal-video-20261205-v3"></script>
+<script type="module" blocking="render" src="/static/world.js?v=world-empty-20261205"></script>
 </head>
 <body>
 {% with show_nav=true, current='world', storefront_header=true, store_current=('journal' if journal else none), viewer=viewer|default(none) %}{% include '_header.html' %}{% endwith %}
@@ -38,11 +40,11 @@
 <div id="world-root" class="wd-root" aria-live="polite">
 <noscript>
 {% if not journal and season and season.title %}<section class="wd-nojs"><p class="wd-label">{{ season.kicker or 'Now' }}</p><h2>{{ season.title }}</h2>{% if season.intro %}<p>{{ season.intro }}</p>{% endif %}</section>{% endif %}
-<section class="wd-nojs">
+{% if world_idle %}<section class="wd-empty is-page is-idle" aria-label="The World"><img class="wd-idle-mark" src="/static/rei-logo.webp" width="549" height="514" alt=""><div class="wd-idle-links"><a class="wd-idle-link" href="/tv">rei TV</a><a class="wd-idle-link" href="/atlas">Atlas</a></div></section>{% else %}<section class="wd-nojs">
 {% for s in stories %}<article><h3>{{ s.title }}</h3>{% if s.place or s.dateLabel %}<p class="wd-label">{{ s.place }}{% if s.place and s.dateLabel %} · {% endif %}{{ s.dateLabel }}</p>{% endif %}{% if s.body %}<p>{{ s.body }}</p>{% endif %}{% if s.url %}<a class="wd-link" href="{{ s.url }}">Read →</a>{% endif %}</article>
 {% else %}<p class="wd-quiet">Nothing has been hung yet.</p>{% endfor %}
-<p><a class="wd-link" href="/tv">Rei TV →</a></p>
-</section>
+<p><a class="wd-link" href="/tv">Rei TV →</a>{% if not journal %} <a class="wd-link" href="/atlas">Atlas →</a>{% endif %}</p>
+</section>{% endif %}
 </noscript>
 </div>
 <script type="application/json" id="world-data">{{ boot|tojson }}</script>
