@@ -47,7 +47,7 @@ from app.models import (
 )
 
 ROOT = Path(__file__).parent
-SCHEMA_REVISION = "0018"
+SCHEMA_REVISION = "0019"
 # Destinations are registered before the chip catch-all; Atlas has an ownership-backed view.
 DESTINATIONS = {"/atlas": "atlas"}
 
