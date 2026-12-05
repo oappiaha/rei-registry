@@ -349,3 +349,19 @@ def test_upload_limits_release_slot_and_reject_invalid_photos(desk, monkeypatch)
     assert r.status_code == 422 and "eight photos" in r.text
     assert not media.exists() or not list(media.iterdir())
     assert client.post("/admin/content/new", data=data, follow_redirects=False).status_code == 303
+
+
+@pytest.mark.parametrize("path", ["/journal/not-published", "/tv/not-published", "/world/not-published"])
+def test_unknown_public_entry_has_html_recovery(desk, path):
+    client, _, _, conn = desk
+    before = {table: conn.exec_driver_sql(f"SELECT count(*) FROM {table}").scalar()
+              for table in ("people", "mail_jobs", "editorial_entries")}
+    response = client.get(path)
+    assert response.status_code == 404
+    assert response.headers["content-type"].startswith("text/html")
+    assert "Page not found." in response.text
+    assert 'href="/world"' in response.text
+    assert 'href="https://reibyrei.com/collections/all"' in response.text
+    assert response.headers["X-Robots-Tag"] == "noindex, nofollow"
+    assert {table: conn.exec_driver_sql(f"SELECT count(*) FROM {table}").scalar()
+            for table in before} == before

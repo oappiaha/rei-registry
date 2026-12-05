@@ -320,7 +320,21 @@ def router_for(engine, settings, templates):
                     )
                 )
             if row is None:
-                raise HTTPException(404, "Not published")
+                return templates.TemplateResponse(
+                    request=request,
+                    name="record.html",
+                    status_code=404,
+                    context={
+                        "environment": settings.app_env,
+                        "mode": "unknown",
+                        "viewer": person and header_viewer(db, person, settings.active_event),
+                    },
+                    headers={
+                        "Cache-Control": "no-store, private",
+                        "Referrer-Policy": "no-referrer",
+                        "X-Robots-Tag": "noindex, nofollow",
+                    },
+                )
             journal = journal or bool((row.details or {}).get("journal_only"))
             if (
                 not preview_id
