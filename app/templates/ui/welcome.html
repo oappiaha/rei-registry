@@ -1,6 +1,10 @@
 {# Signed-out welcome for /login and /join: one picture, one form. The form is the
    existing POST /join (name, email, csrf, optional room_emails); the consent box is optional and
-   checked by default, and the account never depends on it. Returning members use /login?signin=1. #}
+   checked by default, and the account never depends on it. Returning members use /login?signin=1.
+   Optional phone (international format). On a 422 the server passes signup_values {name,email,phone,room_emails}
+   and phone_error; values are re-filled (autoescaped) and the consent box keeps what was submitted. #}
+{%- set sv = signup_values|default(none) -%}
+{%- set perr = phone_error|default(none) -%}
 <section class="gw" aria-labelledby="gw-title">
 <figure class="gw-figure"><img src="/static/aw26/intro/image-01.webp" alt="" width="540" height="720" fetchpriority="high"></figure>
 <div class="gw-copy">
@@ -9,9 +13,11 @@
 <p class="gw-voice">One account for everything you keep.</p>
 <form class="gw-form" action="/join" method="post" data-entry-form>
 <input type="hidden" name="csrf" value="{{ csrf }}">
-<label for="name">name</label><input id="name" name="name" maxlength="100" required autocomplete="given-name">
-<label for="email">email</label><input id="email" name="email" type="email" maxlength="320" required autocomplete="email" aria-describedby="gw-note">
-<label class="choice"><input type="checkbox" name="room_emails" value="yes" checked>{{ consent_text }}</label>
+<label for="name">name</label><input id="name" name="name" maxlength="100" required autocomplete="given-name"{% if sv %} value="{{ sv.name or '' }}"{% endif %}>
+<label for="email">email</label><input id="email" name="email" type="email" maxlength="320" required autocomplete="email" aria-describedby="gw-note"{% if sv %} value="{{ sv.email or '' }}"{% endif %}>
+<label for="phone">phone (optional)</label><input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+1 212 555 0123" aria-describedby="{% if perr %}gw-phone-error {% endif %}gw-phone-hint"{% if perr %} aria-invalid="true"{% endif %}{% if sv %} value="{{ sv.phone or '' }}"{% endif %}>
+{% if perr %}<p class="small gw-error" id="gw-phone-error">{{ perr }}</p>{% endif %}<p class="small gw-hint" id="gw-phone-hint">with your country code</p>
+<label class="choice"><input type="checkbox" name="room_emails" value="yes"{% if (sv.room_emails if sv else true) %} checked{% endif %}>{{ consent_text }}</label>
 <button class="button wide" type="submit" data-busy="sending your link…">join</button>
 </form>
 <p class="gw-note" id="gw-note">no password. we’ll email you a link.</p>

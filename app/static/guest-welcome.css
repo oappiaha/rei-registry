@@ -12,6 +12,11 @@ main.guest-shell{max-width:1080px;padding-top:clamp(16px,4vw,56px)}
 .guest-shell .gw-form .choice{margin-top:16px}
 .guest-shell .gw-form .button{margin-top:14px}
 .guest-shell .gw-note{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--grey);text-align:center}
+/* optional phone: a short format hint under the field; a server error sits above it, in ink */
+.guest-shell .gw-hint{margin:4px 0 0;font-size:12.5px;line-height:1.4;color:var(--grey)}
+.guest-shell .gw-error{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--ink)}
+.guest-shell .gw-error::before{content:"! ";font-weight:600}
+.guest-shell input[aria-invalid=true]{border-bottom-width:2px}
 .guest-shell .gw-alt{margin:6px 0 0;font-size:14px;text-align:center;color:var(--muted)}
 .guest-shell .gw-alt a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;margin:0;color:var(--ink)}
 /* phones: a small picture and compact form above the fixed tabs */

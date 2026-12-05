@@ -364,11 +364,14 @@ def test_claimed_owner_is_anonymized_and_public_record_is_unchanged(owner):
     person = one(conn, select(Person).where(Person.email == "owner@example.com"))
     public = TestClient(client.app)
     page_before = public.get("/abcdef2345").text
+    with factory() as db, db.begin():
+        db.get(Person, person.id).phone = "+442083661177"
     commerce = {k: v for k, v in fingerprints(conn).items() if k in COMMERCE}
     result = run_erase(factory, settings, email="owner@example.com", reference="case-o")
     assert result["mode"] == "anonymized" and result["counts"]["people"] == 1
     tomb = one(conn, select(Person).where(Person.id == person.id))
     assert tomb.erased_at is not None and (tomb.name, tomb.city) == ("", "")
+    assert tomb.phone is None
     assert tomb.email == f"erased+{person.id.hex}@erased.invalid" and tomb.email_proven_at is None
     assert {k: v for k, v in fingerprints(conn).items() if k in COMMERCE} == commerce
     assert conn.scalar(select(Ownership.person_id)) == person.id
@@ -576,7 +579,10 @@ def test_cli_rejects_without_traceback_and_reports_counts():
 
 
 def truncate(engine):
-    names = ", ".join(table.name for table in Base.metadata.sorted_tables)
+    # Channels are migration-seeded reference data, outside privacy subjects.
+    names = ", ".join(
+        table.name for table in Base.metadata.sorted_tables if table.name != "editorial_channels"
+    )
     with engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {names} RESTART IDENTITY CASCADE"))
 

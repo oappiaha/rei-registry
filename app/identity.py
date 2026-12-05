@@ -38,6 +38,7 @@ from app.models import (
     PullChange,
     RateBucket,
 )
+from app.phones import normalized_phone
 from app.privacy import email_lock, erased_since
 from app.reminder_tokens import resolve as resolve_reminder
 from app.vip_tokens import issue as issue_vip
@@ -435,6 +436,21 @@ def router_for(engine, settings, templates):
         name = str(data.get("name", "")).strip()
         if not email or not 1 <= len(name) <= 100:
             return page(request, "error", status=422, message="Enter your name and email.")
+        try:
+            phone = normalized_phone(data.get("phone", ""))
+        except ValueError:
+            return page(
+                request,
+                "join",
+                status=422,
+                signup_values={
+                    "name": name,
+                    "email": str(data.get("email", "")),
+                    "phone": str(data.get("phone", ""))[:40],
+                    "room_emails": data.get("room_emails") == "yes",
+                },
+                phone_error="Enter a valid phone number with its country code, e.g. +44 20 8366 1177.",
+            )
         with Session(engine) as db, db.begin():
             if not limits(db, request, email):
                 return page(request, "error", status=429, message="Please try again later.")
@@ -447,6 +463,7 @@ def router_for(engine, settings, templates):
                     purpose="session",
                     created_at=func.clock_timestamp(),
                     pending_name=name,
+                    pending_phone=phone,
                     pending_consent=data.get("room_emails") == "yes",
                     expires_at=now() + timedelta(days=7),
                 )
@@ -627,7 +644,13 @@ def router_for(engine, settings, templates):
                     .on_conflict_do_nothing(index_elements=["person_id", "event_id"])
                 )
             if person is None and link.purpose == "session" and link.pending_name:
-                person = Person(email=link.email, name=link.pending_name, city="", source="signup")
+                person = Person(
+                    email=link.email,
+                    name=link.pending_name,
+                    phone=link.pending_phone,
+                    city="",
+                    source="signup",
+                )
                 initialize_sharing(person)
                 db.add(person)
                 db.flush()
@@ -671,7 +694,7 @@ def router_for(engine, settings, templates):
                 )
 
             link.used_at = now()
-            link.pending_name = link.pending_city = None
+            link.pending_name = link.pending_city = link.pending_phone = None
             link.pending_consent = None
             old = request.cookies.get(COOKIE)
             if old:

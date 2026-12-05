@@ -235,6 +235,7 @@ class Person(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     email: Mapped[str] = mapped_column(String(320), unique=True)
     name: Mapped[str] = mapped_column(String(100))
+    phone: Mapped[str | None] = mapped_column(String(16))
     city: Mapped[str] = mapped_column(String(100))
     source: Mapped[str] = mapped_column(String(30))
     verified_at: Mapped[datetime | None] = mapped_column(
@@ -278,6 +279,7 @@ class MagicLink(Base):
     event_id: Mapped[UUID | None] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"))
     pending_name: Mapped[str | None] = mapped_column(String(100))
     pending_city: Mapped[str | None] = mapped_column(String(100))
+    pending_phone: Mapped[str | None] = mapped_column(String(16))
     pending_consent: Mapped[bool | None]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)

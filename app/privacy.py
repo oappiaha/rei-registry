@@ -335,6 +335,7 @@ def erase(db, settings, email, operator, reference):
         if restricted(db, person):
             mode = "anonymized"
             person.email, person.name, person.city = placeholder(person.id), "", ""
+            person.phone = None
             person.room_emails, person.email_proven_at = False, None
         else:
             if contact is not None and contact.person_id == person.id:
