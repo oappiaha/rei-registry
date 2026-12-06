@@ -52,9 +52,6 @@ function timecode(sec) {
   const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
   return hh ? `${hh}:${pad2(mm)}:${pad2(ss)}` : `${mm}:${pad2(ss)}`;
 }
-function words(n) {
-  return ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] || String(n);
-}
 
 /* ---------- boot ---------- */
 function readBoot() {
@@ -397,13 +394,11 @@ function renderDoorway(S) {
   const offMsg = h('span', { class: 'wd-off', text: 'nothing on.', hidden: true });
   const screen = h('div', { class: 'wd-screen is-static', 'aria-hidden': 'true' }, poster, canvas, h('span', { class: 'wd-lines' }), osd, offMsg);
   const onNow = h('span', { class: 'wd-door-on', text: '● ON NOW' });
-  const count = S.channels.length;
   const door = h('a', { class: 'wd-door', href: '/tv' },
     h('span', { class: 'wd-minitv' }, screen),
     h('span', { class: 'wd-door-text' },
       onNow,
-      h('span', { class: 'wd-door-title', text: 'Rei TV' }),
-      h('span', { class: 'wd-door-line', text: count ? `the broadcast from inside the world. ${words(count)} channel${count === 1 ? '' : 's'}, always on.` : 'the broadcast from inside the world.' }),
+      h('span', { class: 'wd-door-title', text: 'rei TV' }),
       h('span', { class: 'wd-btn', text: 'Tune in →' })));
 
   /* static: a tiny noise canvas, redrawn while visible; one frozen frame under reduced motion */

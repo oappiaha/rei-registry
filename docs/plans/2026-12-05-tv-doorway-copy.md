@@ -1,0 +1,2 @@
+# TV doorway copy
+Change the World TV doorway heading to “rei TV” and remove the broadcast/channel-count caption shown in the owner's screenshots. Keep the existing layout, live status and Tune in link. The TV page already uses lowercase rei. No extra replacement copy. Check phone/desktop rendering and actual Tune in navigation, then deploy the two-file frontend release through the existing health gate. No backend or data changes.
