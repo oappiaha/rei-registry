@@ -4,7 +4,7 @@ from test_identity import confirm, csrf, identity, last_token  # noqa: F401
 
 from app.identity import now
 from app.models import RSVP, Consent, MagicLink, MailJob, Person
-from app.phones import normalized_phone
+from app.phones import PHONE_COUNTRIES, normalized_phone
 from app.privacy import erase
 
 
@@ -44,10 +44,20 @@ def test_invalid_phone_rejected(raw):
         normalized_phone(raw)
 
 
-def join(client, *, phone=None, checked=False, email="phone@example.com", name="Phone guest"):
+def join(
+    client,
+    *,
+    phone=None,
+    country=None,
+    checked=False,
+    email="phone@example.com",
+    name="Phone guest",
+):
     values = {"csrf": csrf(client, "/join"), "email": email, "name": name}
     if phone is not None:
         values["phone"] = phone
+    if country is not None:
+        values["phone_country"] = country
     if checked:
         values["room_emails"] = "yes"
     return client.post("/join", data=values)
@@ -90,7 +100,7 @@ def test_invalid_phone_keeps_form_and_creates_no_link_or_mail(identity):  # noqa
     assert 'value="020 8366 1177"' in result.text
     assert 'value="phone@example.com"' in result.text
     assert "<script>alert(1)</script>" not in result.text
-    assert "Enter a valid phone number with its country code" in result.text
+    assert "Enter a valid phone number." in result.text
     for model in (Person, MagicLink, MailJob, Consent):
         assert conn.scalar(select(func.count()).select_from(model)) == 0
     # Correcting the field, with consent still unchecked, succeeds.
@@ -142,3 +152,66 @@ def test_phone_does_not_bypass_csrf(identity):  # noqa: F811
     )
     assert result.status_code == 403
     assert conn.scalar(select(func.count(MagicLink.token_hash))) == 0
+
+
+@pytest.mark.parametrize(
+    "region,raw,canonical",
+    [
+        ("US", "4245555555", "+14245555555"),
+        ("US", "(202) 555-0123", "+12025550123"),
+        ("CA", "4165550123", "+14165550123"),
+        ("GB", "020 8366 1177", "+442083661177"),
+        ("FR", "01 42 34 56 78", "+33142345678"),
+        ("GH", "024 123 4567", "+233241234567"),
+        ("JP", "03 1234 5678", "+81312345678"),
+        ("AU", "02 9374 4000", "+61293744000"),
+        ("US", "+44 20 8366 1177", "+442083661177"),
+        ("GB", "0044 20 8366 1177", "+442083661177"),
+    ],
+)
+def test_selected_country_normalizes_national_or_pasted_number(region, raw, canonical):
+    assert normalized_phone(raw, region) == canonical
+
+
+def test_country_choices_cover_supported_regions_without_extra_dependencies():
+    import phonenumbers
+
+    assert {c["region"] for c in PHONE_COUNTRIES} == set(phonenumbers.SUPPORTED_REGIONS)
+    assert len(PHONE_COUNTRIES) == len({c["region"] for c in PHONE_COUNTRIES})
+    for choice in PHONE_COUNTRIES:
+        assert choice["label"] and choice["dial_code"] == str(
+            phonenumbers.country_code_for_region(choice["region"])
+        )
+
+
+@pytest.mark.parametrize("region", ["ZZ", "1", "USA", "<script>"])
+def test_invalid_country_cannot_normalize_even_a_valid_international_number(region):
+    with pytest.raises(ValueError, match="invalid_phone"):
+        normalized_phone("+12025550123", region)
+
+
+@pytest.mark.parametrize(
+    "country,phone,expected",
+    [
+        ("US", "2025550123", "+12025550123"),
+        ("GB", "02083661177", "+442083661177"),
+        ("GH", "0241234567", "+233241234567"),
+        ("GB", "", None),
+    ],
+)
+def test_selected_country_survives_signup_email_proof(identity, country, phone, expected):  # noqa: F811
+    client, conn, settings, _, _ = identity
+    assert join(client, country=country, phone=phone).status_code == 200
+    assert conn.scalar(select(MagicLink.pending_phone)) == expected
+    assert conn.scalar(select(func.count(Person.id))) == 0
+    assert confirm(client, last_token(conn, settings)).status_code == 303
+    assert conn.scalar(select(Person.phone)) == expected
+    assert conn.scalar(select(Person.room_emails)) is False
+    assert conn.scalar(select(func.count(RSVP.id))) == 0
+
+
+def test_selected_invalid_country_creates_no_mail_or_pending_identity(identity):  # noqa: F811
+    client, conn, _, _, _ = identity
+    assert join(client, country="ZZ", phone="2025550123").status_code == 422
+    for model in (Person, MagicLink, MailJob, Consent):
+        assert conn.scalar(select(func.count()).select_from(model)) == 0

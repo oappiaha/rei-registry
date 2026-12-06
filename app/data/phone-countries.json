@@ -1,0 +1,1227 @@
+[
+  {
+    "region": "AF",
+    "dial_code": "93",
+    "label": "Afghanistan"
+  },
+  {
+    "region": "AX",
+    "dial_code": "358",
+    "label": "Åland Islands"
+  },
+  {
+    "region": "AL",
+    "dial_code": "355",
+    "label": "Albania"
+  },
+  {
+    "region": "DZ",
+    "dial_code": "213",
+    "label": "Algeria"
+  },
+  {
+    "region": "AS",
+    "dial_code": "1",
+    "label": "American Samoa"
+  },
+  {
+    "region": "AD",
+    "dial_code": "376",
+    "label": "Andorra"
+  },
+  {
+    "region": "AO",
+    "dial_code": "244",
+    "label": "Angola"
+  },
+  {
+    "region": "AI",
+    "dial_code": "1",
+    "label": "Anguilla"
+  },
+  {
+    "region": "AG",
+    "dial_code": "1",
+    "label": "Antigua & Barbuda"
+  },
+  {
+    "region": "AR",
+    "dial_code": "54",
+    "label": "Argentina"
+  },
+  {
+    "region": "AM",
+    "dial_code": "374",
+    "label": "Armenia"
+  },
+  {
+    "region": "AW",
+    "dial_code": "297",
+    "label": "Aruba"
+  },
+  {
+    "region": "AC",
+    "dial_code": "247",
+    "label": "Ascension Island"
+  },
+  {
+    "region": "AU",
+    "dial_code": "61",
+    "label": "Australia"
+  },
+  {
+    "region": "AT",
+    "dial_code": "43",
+    "label": "Austria"
+  },
+  {
+    "region": "AZ",
+    "dial_code": "994",
+    "label": "Azerbaijan"
+  },
+  {
+    "region": "BS",
+    "dial_code": "1",
+    "label": "Bahamas"
+  },
+  {
+    "region": "BH",
+    "dial_code": "973",
+    "label": "Bahrain"
+  },
+  {
+    "region": "BD",
+    "dial_code": "880",
+    "label": "Bangladesh"
+  },
+  {
+    "region": "BB",
+    "dial_code": "1",
+    "label": "Barbados"
+  },
+  {
+    "region": "BY",
+    "dial_code": "375",
+    "label": "Belarus"
+  },
+  {
+    "region": "BE",
+    "dial_code": "32",
+    "label": "Belgium"
+  },
+  {
+    "region": "BZ",
+    "dial_code": "501",
+    "label": "Belize"
+  },
+  {
+    "region": "BJ",
+    "dial_code": "229",
+    "label": "Benin"
+  },
+  {
+    "region": "BM",
+    "dial_code": "1",
+    "label": "Bermuda"
+  },
+  {
+    "region": "BT",
+    "dial_code": "975",
+    "label": "Bhutan"
+  },
+  {
+    "region": "BO",
+    "dial_code": "591",
+    "label": "Bolivia"
+  },
+  {
+    "region": "BA",
+    "dial_code": "387",
+    "label": "Bosnia & Herzegovina"
+  },
+  {
+    "region": "BW",
+    "dial_code": "267",
+    "label": "Botswana"
+  },
+  {
+    "region": "BR",
+    "dial_code": "55",
+    "label": "Brazil"
+  },
+  {
+    "region": "IO",
+    "dial_code": "246",
+    "label": "British Indian Ocean Territory"
+  },
+  {
+    "region": "VG",
+    "dial_code": "1",
+    "label": "British Virgin Islands"
+  },
+  {
+    "region": "BN",
+    "dial_code": "673",
+    "label": "Brunei"
+  },
+  {
+    "region": "BG",
+    "dial_code": "359",
+    "label": "Bulgaria"
+  },
+  {
+    "region": "BF",
+    "dial_code": "226",
+    "label": "Burkina Faso"
+  },
+  {
+    "region": "BI",
+    "dial_code": "257",
+    "label": "Burundi"
+  },
+  {
+    "region": "KH",
+    "dial_code": "855",
+    "label": "Cambodia"
+  },
+  {
+    "region": "CM",
+    "dial_code": "237",
+    "label": "Cameroon"
+  },
+  {
+    "region": "CA",
+    "dial_code": "1",
+    "label": "Canada"
+  },
+  {
+    "region": "CV",
+    "dial_code": "238",
+    "label": "Cape Verde"
+  },
+  {
+    "region": "BQ",
+    "dial_code": "599",
+    "label": "Caribbean Netherlands"
+  },
+  {
+    "region": "KY",
+    "dial_code": "1",
+    "label": "Cayman Islands"
+  },
+  {
+    "region": "CF",
+    "dial_code": "236",
+    "label": "Central African Republic"
+  },
+  {
+    "region": "TD",
+    "dial_code": "235",
+    "label": "Chad"
+  },
+  {
+    "region": "CL",
+    "dial_code": "56",
+    "label": "Chile"
+  },
+  {
+    "region": "CN",
+    "dial_code": "86",
+    "label": "China"
+  },
+  {
+    "region": "CX",
+    "dial_code": "61",
+    "label": "Christmas Island"
+  },
+  {
+    "region": "CC",
+    "dial_code": "61",
+    "label": "Cocos (Keeling) Islands"
+  },
+  {
+    "region": "CO",
+    "dial_code": "57",
+    "label": "Colombia"
+  },
+  {
+    "region": "KM",
+    "dial_code": "269",
+    "label": "Comoros"
+  },
+  {
+    "region": "CG",
+    "dial_code": "242",
+    "label": "Congo - Brazzaville"
+  },
+  {
+    "region": "CD",
+    "dial_code": "243",
+    "label": "Congo - Kinshasa"
+  },
+  {
+    "region": "CK",
+    "dial_code": "682",
+    "label": "Cook Islands"
+  },
+  {
+    "region": "CR",
+    "dial_code": "506",
+    "label": "Costa Rica"
+  },
+  {
+    "region": "CI",
+    "dial_code": "225",
+    "label": "Côte d’Ivoire"
+  },
+  {
+    "region": "HR",
+    "dial_code": "385",
+    "label": "Croatia"
+  },
+  {
+    "region": "CU",
+    "dial_code": "53",
+    "label": "Cuba"
+  },
+  {
+    "region": "CW",
+    "dial_code": "599",
+    "label": "Curaçao"
+  },
+  {
+    "region": "CY",
+    "dial_code": "357",
+    "label": "Cyprus"
+  },
+  {
+    "region": "CZ",
+    "dial_code": "420",
+    "label": "Czechia"
+  },
+  {
+    "region": "DK",
+    "dial_code": "45",
+    "label": "Denmark"
+  },
+  {
+    "region": "DJ",
+    "dial_code": "253",
+    "label": "Djibouti"
+  },
+  {
+    "region": "DM",
+    "dial_code": "1",
+    "label": "Dominica"
+  },
+  {
+    "region": "DO",
+    "dial_code": "1",
+    "label": "Dominican Republic"
+  },
+  {
+    "region": "EC",
+    "dial_code": "593",
+    "label": "Ecuador"
+  },
+  {
+    "region": "EG",
+    "dial_code": "20",
+    "label": "Egypt"
+  },
+  {
+    "region": "SV",
+    "dial_code": "503",
+    "label": "El Salvador"
+  },
+  {
+    "region": "GQ",
+    "dial_code": "240",
+    "label": "Equatorial Guinea"
+  },
+  {
+    "region": "ER",
+    "dial_code": "291",
+    "label": "Eritrea"
+  },
+  {
+    "region": "EE",
+    "dial_code": "372",
+    "label": "Estonia"
+  },
+  {
+    "region": "SZ",
+    "dial_code": "268",
+    "label": "Eswatini"
+  },
+  {
+    "region": "ET",
+    "dial_code": "251",
+    "label": "Ethiopia"
+  },
+  {
+    "region": "FK",
+    "dial_code": "500",
+    "label": "Falkland Islands"
+  },
+  {
+    "region": "FO",
+    "dial_code": "298",
+    "label": "Faroe Islands"
+  },
+  {
+    "region": "FJ",
+    "dial_code": "679",
+    "label": "Fiji"
+  },
+  {
+    "region": "FI",
+    "dial_code": "358",
+    "label": "Finland"
+  },
+  {
+    "region": "FR",
+    "dial_code": "33",
+    "label": "France"
+  },
+  {
+    "region": "GF",
+    "dial_code": "594",
+    "label": "French Guiana"
+  },
+  {
+    "region": "PF",
+    "dial_code": "689",
+    "label": "French Polynesia"
+  },
+  {
+    "region": "GA",
+    "dial_code": "241",
+    "label": "Gabon"
+  },
+  {
+    "region": "GM",
+    "dial_code": "220",
+    "label": "Gambia"
+  },
+  {
+    "region": "GE",
+    "dial_code": "995",
+    "label": "Georgia"
+  },
+  {
+    "region": "DE",
+    "dial_code": "49",
+    "label": "Germany"
+  },
+  {
+    "region": "GH",
+    "dial_code": "233",
+    "label": "Ghana"
+  },
+  {
+    "region": "GI",
+    "dial_code": "350",
+    "label": "Gibraltar"
+  },
+  {
+    "region": "GR",
+    "dial_code": "30",
+    "label": "Greece"
+  },
+  {
+    "region": "GL",
+    "dial_code": "299",
+    "label": "Greenland"
+  },
+  {
+    "region": "GD",
+    "dial_code": "1",
+    "label": "Grenada"
+  },
+  {
+    "region": "GP",
+    "dial_code": "590",
+    "label": "Guadeloupe"
+  },
+  {
+    "region": "GU",
+    "dial_code": "1",
+    "label": "Guam"
+  },
+  {
+    "region": "GT",
+    "dial_code": "502",
+    "label": "Guatemala"
+  },
+  {
+    "region": "GG",
+    "dial_code": "44",
+    "label": "Guernsey"
+  },
+  {
+    "region": "GN",
+    "dial_code": "224",
+    "label": "Guinea"
+  },
+  {
+    "region": "GW",
+    "dial_code": "245",
+    "label": "Guinea-Bissau"
+  },
+  {
+    "region": "GY",
+    "dial_code": "592",
+    "label": "Guyana"
+  },
+  {
+    "region": "HT",
+    "dial_code": "509",
+    "label": "Haiti"
+  },
+  {
+    "region": "HN",
+    "dial_code": "504",
+    "label": "Honduras"
+  },
+  {
+    "region": "HK",
+    "dial_code": "852",
+    "label": "Hong Kong SAR China"
+  },
+  {
+    "region": "HU",
+    "dial_code": "36",
+    "label": "Hungary"
+  },
+  {
+    "region": "IS",
+    "dial_code": "354",
+    "label": "Iceland"
+  },
+  {
+    "region": "IN",
+    "dial_code": "91",
+    "label": "India"
+  },
+  {
+    "region": "ID",
+    "dial_code": "62",
+    "label": "Indonesia"
+  },
+  {
+    "region": "IR",
+    "dial_code": "98",
+    "label": "Iran"
+  },
+  {
+    "region": "IQ",
+    "dial_code": "964",
+    "label": "Iraq"
+  },
+  {
+    "region": "IE",
+    "dial_code": "353",
+    "label": "Ireland"
+  },
+  {
+    "region": "IM",
+    "dial_code": "44",
+    "label": "Isle of Man"
+  },
+  {
+    "region": "IL",
+    "dial_code": "972",
+    "label": "Israel"
+  },
+  {
+    "region": "IT",
+    "dial_code": "39",
+    "label": "Italy"
+  },
+  {
+    "region": "JM",
+    "dial_code": "1",
+    "label": "Jamaica"
+  },
+  {
+    "region": "JP",
+    "dial_code": "81",
+    "label": "Japan"
+  },
+  {
+    "region": "JE",
+    "dial_code": "44",
+    "label": "Jersey"
+  },
+  {
+    "region": "JO",
+    "dial_code": "962",
+    "label": "Jordan"
+  },
+  {
+    "region": "KZ",
+    "dial_code": "7",
+    "label": "Kazakhstan"
+  },
+  {
+    "region": "KE",
+    "dial_code": "254",
+    "label": "Kenya"
+  },
+  {
+    "region": "KI",
+    "dial_code": "686",
+    "label": "Kiribati"
+  },
+  {
+    "region": "XK",
+    "dial_code": "383",
+    "label": "Kosovo"
+  },
+  {
+    "region": "KW",
+    "dial_code": "965",
+    "label": "Kuwait"
+  },
+  {
+    "region": "KG",
+    "dial_code": "996",
+    "label": "Kyrgyzstan"
+  },
+  {
+    "region": "LA",
+    "dial_code": "856",
+    "label": "Laos"
+  },
+  {
+    "region": "LV",
+    "dial_code": "371",
+    "label": "Latvia"
+  },
+  {
+    "region": "LB",
+    "dial_code": "961",
+    "label": "Lebanon"
+  },
+  {
+    "region": "LS",
+    "dial_code": "266",
+    "label": "Lesotho"
+  },
+  {
+    "region": "LR",
+    "dial_code": "231",
+    "label": "Liberia"
+  },
+  {
+    "region": "LY",
+    "dial_code": "218",
+    "label": "Libya"
+  },
+  {
+    "region": "LI",
+    "dial_code": "423",
+    "label": "Liechtenstein"
+  },
+  {
+    "region": "LT",
+    "dial_code": "370",
+    "label": "Lithuania"
+  },
+  {
+    "region": "LU",
+    "dial_code": "352",
+    "label": "Luxembourg"
+  },
+  {
+    "region": "MO",
+    "dial_code": "853",
+    "label": "Macao SAR China"
+  },
+  {
+    "region": "MG",
+    "dial_code": "261",
+    "label": "Madagascar"
+  },
+  {
+    "region": "MW",
+    "dial_code": "265",
+    "label": "Malawi"
+  },
+  {
+    "region": "MY",
+    "dial_code": "60",
+    "label": "Malaysia"
+  },
+  {
+    "region": "MV",
+    "dial_code": "960",
+    "label": "Maldives"
+  },
+  {
+    "region": "ML",
+    "dial_code": "223",
+    "label": "Mali"
+  },
+  {
+    "region": "MT",
+    "dial_code": "356",
+    "label": "Malta"
+  },
+  {
+    "region": "MH",
+    "dial_code": "692",
+    "label": "Marshall Islands"
+  },
+  {
+    "region": "MQ",
+    "dial_code": "596",
+    "label": "Martinique"
+  },
+  {
+    "region": "MR",
+    "dial_code": "222",
+    "label": "Mauritania"
+  },
+  {
+    "region": "MU",
+    "dial_code": "230",
+    "label": "Mauritius"
+  },
+  {
+    "region": "YT",
+    "dial_code": "262",
+    "label": "Mayotte"
+  },
+  {
+    "region": "MX",
+    "dial_code": "52",
+    "label": "Mexico"
+  },
+  {
+    "region": "FM",
+    "dial_code": "691",
+    "label": "Micronesia"
+  },
+  {
+    "region": "MD",
+    "dial_code": "373",
+    "label": "Moldova"
+  },
+  {
+    "region": "MC",
+    "dial_code": "377",
+    "label": "Monaco"
+  },
+  {
+    "region": "MN",
+    "dial_code": "976",
+    "label": "Mongolia"
+  },
+  {
+    "region": "ME",
+    "dial_code": "382",
+    "label": "Montenegro"
+  },
+  {
+    "region": "MS",
+    "dial_code": "1",
+    "label": "Montserrat"
+  },
+  {
+    "region": "MA",
+    "dial_code": "212",
+    "label": "Morocco"
+  },
+  {
+    "region": "MZ",
+    "dial_code": "258",
+    "label": "Mozambique"
+  },
+  {
+    "region": "MM",
+    "dial_code": "95",
+    "label": "Myanmar (Burma)"
+  },
+  {
+    "region": "NA",
+    "dial_code": "264",
+    "label": "Namibia"
+  },
+  {
+    "region": "NR",
+    "dial_code": "674",
+    "label": "Nauru"
+  },
+  {
+    "region": "NP",
+    "dial_code": "977",
+    "label": "Nepal"
+  },
+  {
+    "region": "NL",
+    "dial_code": "31",
+    "label": "Netherlands"
+  },
+  {
+    "region": "NC",
+    "dial_code": "687",
+    "label": "New Caledonia"
+  },
+  {
+    "region": "NZ",
+    "dial_code": "64",
+    "label": "New Zealand"
+  },
+  {
+    "region": "NI",
+    "dial_code": "505",
+    "label": "Nicaragua"
+  },
+  {
+    "region": "NE",
+    "dial_code": "227",
+    "label": "Niger"
+  },
+  {
+    "region": "NG",
+    "dial_code": "234",
+    "label": "Nigeria"
+  },
+  {
+    "region": "NU",
+    "dial_code": "683",
+    "label": "Niue"
+  },
+  {
+    "region": "NF",
+    "dial_code": "672",
+    "label": "Norfolk Island"
+  },
+  {
+    "region": "KP",
+    "dial_code": "850",
+    "label": "North Korea"
+  },
+  {
+    "region": "MK",
+    "dial_code": "389",
+    "label": "North Macedonia"
+  },
+  {
+    "region": "MP",
+    "dial_code": "1",
+    "label": "Northern Mariana Islands"
+  },
+  {
+    "region": "NO",
+    "dial_code": "47",
+    "label": "Norway"
+  },
+  {
+    "region": "OM",
+    "dial_code": "968",
+    "label": "Oman"
+  },
+  {
+    "region": "PK",
+    "dial_code": "92",
+    "label": "Pakistan"
+  },
+  {
+    "region": "PW",
+    "dial_code": "680",
+    "label": "Palau"
+  },
+  {
+    "region": "PS",
+    "dial_code": "970",
+    "label": "Palestinian Territories"
+  },
+  {
+    "region": "PA",
+    "dial_code": "507",
+    "label": "Panama"
+  },
+  {
+    "region": "PG",
+    "dial_code": "675",
+    "label": "Papua New Guinea"
+  },
+  {
+    "region": "PY",
+    "dial_code": "595",
+    "label": "Paraguay"
+  },
+  {
+    "region": "PE",
+    "dial_code": "51",
+    "label": "Peru"
+  },
+  {
+    "region": "PH",
+    "dial_code": "63",
+    "label": "Philippines"
+  },
+  {
+    "region": "PL",
+    "dial_code": "48",
+    "label": "Poland"
+  },
+  {
+    "region": "PT",
+    "dial_code": "351",
+    "label": "Portugal"
+  },
+  {
+    "region": "PR",
+    "dial_code": "1",
+    "label": "Puerto Rico"
+  },
+  {
+    "region": "QA",
+    "dial_code": "974",
+    "label": "Qatar"
+  },
+  {
+    "region": "RE",
+    "dial_code": "262",
+    "label": "Réunion"
+  },
+  {
+    "region": "RO",
+    "dial_code": "40",
+    "label": "Romania"
+  },
+  {
+    "region": "RU",
+    "dial_code": "7",
+    "label": "Russia"
+  },
+  {
+    "region": "RW",
+    "dial_code": "250",
+    "label": "Rwanda"
+  },
+  {
+    "region": "WS",
+    "dial_code": "685",
+    "label": "Samoa"
+  },
+  {
+    "region": "SM",
+    "dial_code": "378",
+    "label": "San Marino"
+  },
+  {
+    "region": "ST",
+    "dial_code": "239",
+    "label": "São Tomé & Príncipe"
+  },
+  {
+    "region": "SA",
+    "dial_code": "966",
+    "label": "Saudi Arabia"
+  },
+  {
+    "region": "SN",
+    "dial_code": "221",
+    "label": "Senegal"
+  },
+  {
+    "region": "RS",
+    "dial_code": "381",
+    "label": "Serbia"
+  },
+  {
+    "region": "SC",
+    "dial_code": "248",
+    "label": "Seychelles"
+  },
+  {
+    "region": "SL",
+    "dial_code": "232",
+    "label": "Sierra Leone"
+  },
+  {
+    "region": "SG",
+    "dial_code": "65",
+    "label": "Singapore"
+  },
+  {
+    "region": "SX",
+    "dial_code": "1",
+    "label": "Sint Maarten"
+  },
+  {
+    "region": "SK",
+    "dial_code": "421",
+    "label": "Slovakia"
+  },
+  {
+    "region": "SI",
+    "dial_code": "386",
+    "label": "Slovenia"
+  },
+  {
+    "region": "SB",
+    "dial_code": "677",
+    "label": "Solomon Islands"
+  },
+  {
+    "region": "SO",
+    "dial_code": "252",
+    "label": "Somalia"
+  },
+  {
+    "region": "ZA",
+    "dial_code": "27",
+    "label": "South Africa"
+  },
+  {
+    "region": "KR",
+    "dial_code": "82",
+    "label": "South Korea"
+  },
+  {
+    "region": "SS",
+    "dial_code": "211",
+    "label": "South Sudan"
+  },
+  {
+    "region": "ES",
+    "dial_code": "34",
+    "label": "Spain"
+  },
+  {
+    "region": "LK",
+    "dial_code": "94",
+    "label": "Sri Lanka"
+  },
+  {
+    "region": "BL",
+    "dial_code": "590",
+    "label": "St. Barthélemy"
+  },
+  {
+    "region": "SH",
+    "dial_code": "290",
+    "label": "St. Helena"
+  },
+  {
+    "region": "KN",
+    "dial_code": "1",
+    "label": "St. Kitts & Nevis"
+  },
+  {
+    "region": "LC",
+    "dial_code": "1",
+    "label": "St. Lucia"
+  },
+  {
+    "region": "MF",
+    "dial_code": "590",
+    "label": "St. Martin"
+  },
+  {
+    "region": "PM",
+    "dial_code": "508",
+    "label": "St. Pierre & Miquelon"
+  },
+  {
+    "region": "VC",
+    "dial_code": "1",
+    "label": "St. Vincent & Grenadines"
+  },
+  {
+    "region": "SD",
+    "dial_code": "249",
+    "label": "Sudan"
+  },
+  {
+    "region": "SR",
+    "dial_code": "597",
+    "label": "Suriname"
+  },
+  {
+    "region": "SJ",
+    "dial_code": "47",
+    "label": "Svalbard & Jan Mayen"
+  },
+  {
+    "region": "SE",
+    "dial_code": "46",
+    "label": "Sweden"
+  },
+  {
+    "region": "CH",
+    "dial_code": "41",
+    "label": "Switzerland"
+  },
+  {
+    "region": "SY",
+    "dial_code": "963",
+    "label": "Syria"
+  },
+  {
+    "region": "TW",
+    "dial_code": "886",
+    "label": "Taiwan"
+  },
+  {
+    "region": "TJ",
+    "dial_code": "992",
+    "label": "Tajikistan"
+  },
+  {
+    "region": "TZ",
+    "dial_code": "255",
+    "label": "Tanzania"
+  },
+  {
+    "region": "TH",
+    "dial_code": "66",
+    "label": "Thailand"
+  },
+  {
+    "region": "TL",
+    "dial_code": "670",
+    "label": "Timor-Leste"
+  },
+  {
+    "region": "TG",
+    "dial_code": "228",
+    "label": "Togo"
+  },
+  {
+    "region": "TK",
+    "dial_code": "690",
+    "label": "Tokelau"
+  },
+  {
+    "region": "TO",
+    "dial_code": "676",
+    "label": "Tonga"
+  },
+  {
+    "region": "TT",
+    "dial_code": "1",
+    "label": "Trinidad & Tobago"
+  },
+  {
+    "region": "TA",
+    "dial_code": "290",
+    "label": "Tristan da Cunha"
+  },
+  {
+    "region": "TN",
+    "dial_code": "216",
+    "label": "Tunisia"
+  },
+  {
+    "region": "TR",
+    "dial_code": "90",
+    "label": "Türkiye"
+  },
+  {
+    "region": "TM",
+    "dial_code": "993",
+    "label": "Turkmenistan"
+  },
+  {
+    "region": "TC",
+    "dial_code": "1",
+    "label": "Turks & Caicos Islands"
+  },
+  {
+    "region": "TV",
+    "dial_code": "688",
+    "label": "Tuvalu"
+  },
+  {
+    "region": "VI",
+    "dial_code": "1",
+    "label": "U.S. Virgin Islands"
+  },
+  {
+    "region": "UG",
+    "dial_code": "256",
+    "label": "Uganda"
+  },
+  {
+    "region": "UA",
+    "dial_code": "380",
+    "label": "Ukraine"
+  },
+  {
+    "region": "AE",
+    "dial_code": "971",
+    "label": "United Arab Emirates"
+  },
+  {
+    "region": "GB",
+    "dial_code": "44",
+    "label": "United Kingdom"
+  },
+  {
+    "region": "US",
+    "dial_code": "1",
+    "label": "United States"
+  },
+  {
+    "region": "UY",
+    "dial_code": "598",
+    "label": "Uruguay"
+  },
+  {
+    "region": "UZ",
+    "dial_code": "998",
+    "label": "Uzbekistan"
+  },
+  {
+    "region": "VU",
+    "dial_code": "678",
+    "label": "Vanuatu"
+  },
+  {
+    "region": "VA",
+    "dial_code": "39",
+    "label": "Vatican City"
+  },
+  {
+    "region": "VE",
+    "dial_code": "58",
+    "label": "Venezuela"
+  },
+  {
+    "region": "VN",
+    "dial_code": "84",
+    "label": "Vietnam"
+  },
+  {
+    "region": "WF",
+    "dial_code": "681",
+    "label": "Wallis & Futuna"
+  },
+  {
+    "region": "EH",
+    "dial_code": "212",
+    "label": "Western Sahara"
+  },
+  {
+    "region": "YE",
+    "dial_code": "967",
+    "label": "Yemen"
+  },
+  {
+    "region": "ZM",
+    "dial_code": "260",
+    "label": "Zambia"
+  },
+  {
+    "region": "ZW",
+    "dial_code": "263",
+    "label": "Zimbabwe"
+  }
+]

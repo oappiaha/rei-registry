@@ -38,7 +38,7 @@ from app.models import (
     PullChange,
     RateBucket,
 )
-from app.phones import normalized_phone
+from app.phones import PHONE_COUNTRIES, normalized_phone
 from app.privacy import email_lock, erased_since
 from app.reminder_tokens import resolve as resolve_reminder
 from app.vip_tokens import issue as issue_vip
@@ -221,6 +221,7 @@ def router_for(engine, settings, templates):
                 "csrf": signer.dumps(nonce),
                 "consent_text": CONSENT_TEXT,
                 "local": settings.mail_backend == "local",
+                "phone_countries": PHONE_COUNTRIES,
                 "pooled_checkout": settings.shopify_pooled_checkout,
                 **context,
             },
@@ -437,7 +438,7 @@ def router_for(engine, settings, templates):
         if not email or not 1 <= len(name) <= 100:
             return page(request, "error", status=422, message="Enter your name and email.")
         try:
-            phone = normalized_phone(data.get("phone", ""))
+            phone = normalized_phone(data.get("phone", ""), data.get("phone_country"))
         except ValueError:
             return page(
                 request,
@@ -447,9 +448,10 @@ def router_for(engine, settings, templates):
                     "name": name,
                     "email": str(data.get("email", "")),
                     "phone": str(data.get("phone", ""))[:40],
+                    "phone_country": str(data.get("phone_country", "US"))[:2].upper(),
                     "room_emails": data.get("room_emails") == "yes",
                 },
-                phone_error="Enter a valid phone number with its country code, e.g. +44 20 8366 1177.",
+                phone_error="Enter a valid phone number.",
             )
         with Session(engine) as db, db.begin():
             if not limits(db, request, email):
