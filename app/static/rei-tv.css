@@ -246,9 +246,13 @@ button.rtv-osd.snd:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 }
 /* in a row the cassettes keep their tilt but not the stacked sideways offsets */
 .rtv-stack .rtv-tape{width:100%;transform:rotate(var(--r,0))}
-.rtv-stack .rtv-tape:hover{transform:translateY(-3px) rotate(var(--r,0))}
 .rtv-tape{display:flex;align-items:center;gap:10px;width:calc(100% - 22px);min-height:58px;height:58px;padding:7px 10px;border:0;border-radius:4px;text-align:left;color:#ececec;background:linear-gradient(#272726,#111110);box-shadow:0 6px 10px -6px rgba(0,0,0,.45);transform:translateX(var(--x,0)) rotate(var(--r,0));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.rtv-tape:hover{transform:translateX(calc(var(--x,0px) + 10px)) rotate(var(--r,0))}
+/* A touch can leave compatibility :hover behind after a tap or horizontal swipe.
+   Keep decorative movement for mouse/trackpad only, so a tape stays under the finger. */
+@media(hover:hover) and (pointer:fine){
+  .rtv-tape:hover{transform:translateX(calc(var(--x,0px) + 10px)) rotate(var(--r,0))}
+  .rtv-stack .rtv-tape:hover{transform:translateY(-3px) rotate(var(--r,0))}
+}
 .rtv-tape .lbl{flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;background:#f6f4ee;border-left:8px solid var(--c,#999);color:#151515;overflow:hidden}
 .rtv-tape .lbl b{font:400 24px/1 var(--f-hand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rtv-tape .lbl small{flex:none;font:400 10px/1 var(--f-house);letter-spacing:.12em;text-transform:uppercase;color:#625f5a}
