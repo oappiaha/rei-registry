@@ -300,3 +300,37 @@ html.rtv-lock,html.rtv-lock body{overflow:hidden}
   .rtv-cass,.rtv-cass.is-spin .rtv-reels i,.rtv-tape,.rtv-deckwrap{animation:none;transition:none}
   .rtv-set::before{transition:none}
 }
+
+/* ---------- first-visit guide (rei-tv-guide.js; JavaScript only) ---------- */
+/* "how it works" sits under the title; the guide is a full-screen transparent native dialog whose
+   spotlight shows the real control through a white veil, like the Garden guide. */
+.rtv-head{flex-direction:column;align-items:center}
+.rtv-how{display:inline-flex;align-items:center;min-height:44px;margin:2px 0 calc(-1 * clamp(8px,1.6vw,18px));padding:0 8px;border:0;background:none;font:400 11px/1 var(--f-house);letter-spacing:.14em;text-transform:lowercase;text-decoration:underline;text-underline-offset:5px;color:var(--rtv-ink)}
+.rtv-how:hover{text-decoration-thickness:2px}
+.rtv-how[hidden]{display:none}
+.rtv-guide{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;color:var(--rtv-ink);overflow:hidden}
+.rtv-guide::backdrop{background:transparent}
+.rtv-guide-spot{position:absolute;pointer-events:none;border:2px solid var(--rtv-ink);border-radius:6px;box-shadow:0 0 0 9999px rgba(255,255,255,.78)}
+.rtv-guide-pointer{position:absolute;width:10px;height:10px;background:#fff;border:1px solid var(--rtv-ink);transform:rotate(45deg)}
+.rtv-guide[data-side=over] .rtv-guide-pointer{display:none}
+.rtv-guide-panel{position:absolute;left:12px;top:12px;width:min(calc(100vw - 24px),300px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--rtv-ink);padding:16px 18px;background:#fff;text-align:left;box-shadow:0 4px 24px #00000014}
+.rtv-guide .rtv-guide-label{margin:0 0 10px}
+.rtv-guide-step h2{margin:0;font:500 20px/1.15 var(--f-house);letter-spacing:.06em}
+.rtv-guide-step p{margin:8px 0 0;font-size:15px;line-height:1.5}
+.rtv-guide-hint{margin:10px 0 0;font-size:12px;line-height:1.4;color:var(--rtv-mute)}
+.rtv-guide-dots{display:flex;justify-content:center;gap:8px;margin:14px 0 0}
+.rtv-guide-dots span{width:6px;height:6px;border-radius:50%;border:1px solid var(--rtv-ink)}
+.rtv-guide-dots span.on{background:var(--rtv-ink)}
+.rtv-guide-actions{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
+.rtv-guide-actions .button{min-width:96px}
+/* .rtv :where(button) resets font and colour after style.css: restate the site's button faces here */
+.rtv-guide .button{font:400 11px/1.4 var(--f-house);letter-spacing:.16em;background:var(--rtv-ink);color:#fff;border-color:var(--rtv-ink)}
+.rtv-guide .button.secondary{background:#fff;color:var(--rtv-ink)}
+.rtv-guide .button:focus-visible{outline:2px solid var(--rtv-ink);outline-offset:3px}
+.rtv-guide-actions [hidden]{display:none}
+@media(max-height:480px){.rtv-guide-panel{padding:12px 14px}.rtv-guide-hint{display:none}.rtv-guide-dots{margin-top:8px}.rtv-guide-actions{margin-top:10px}}
+@media(prefers-reduced-motion:no-preference){
+  .rtv-guide[open] .rtv-guide-panel{animation:rtv-guide-fade .22s ease-out}
+  .rtv-guide-step:not([hidden]){animation:rtv-guide-fade .2s ease-out}
+}
+@keyframes rtv-guide-fade{from{opacity:0}to{opacity:1}}

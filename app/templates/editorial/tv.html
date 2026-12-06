@@ -11,6 +11,8 @@
     Off for now: those controls are not rendered as reachable UI and rei-tv.js ignores their keys.
     Set true to bring them back; their markup and rei-tv.js internals are unchanged. -#}
 {% set tv_index = false %}
+{#- First-visit guide (rei-tv-guide.js): only when there is something to watch. -#}
+{% set tv_guide = (content.tapes or content.films) and true or false %}
 {% set payload = {
   'content': content,
   'serverNow': serverNow|default(none),
@@ -32,8 +34,9 @@
 <link rel="stylesheet" href="/static/style.css?v=compact-20261021">
 <link rel="stylesheet" href="/static/motion.css?v=viewport-tabs-20261205-v2"><script src="/static/motion.js?v=viewport-tabs-20261205-v2"></script><link rel="expect" href="#motion-ready" blocking="render">
 <link rel="stylesheet" href="/static/storefront-header.css?v=mobile-menu-20261205"><script src="/static/storefront-header.js?v=mobile-menu-20261205-v2"></script>
-<link rel="stylesheet" href="/static/rei-tv.css?v=world-cleanup-20261205">
+<link rel="stylesheet" href="/static/rei-tv.css?v=tv-guide-20261205">
 <script type="module" src="/static/rei-tv.js?v=tv-loading-20261205"></script>
+<script type="module" src="/static/rei-tv-guide.js?v=tv-guide-20261205"></script>
 </head>
 <body class="rtv-page">
 {% with show_nav=true, current='world', storefront_header=true, store_current='tv', viewer=viewer|default(none) %}{% include '_header.html' %}{% endwith %}
@@ -43,6 +46,7 @@
 <a class="rtv-back" href="/world"><span aria-hidden="true">&larr;</span> The World</a>
 <header class="rtv-head">
 <h1 class="rtv-title">rei TV</h1>
+{% if tv_guide %}<button class="rtv-how" type="button" data-tv-guide-open hidden>how it works</button>{% endif %}
 </header>
 
 <noscript><p class="rtv-nojs">Rei TV needs JavaScript to play the broadcast. <a href="/world">Back to The World</a>.</p></noscript>
@@ -119,6 +123,27 @@
 </div>
 
 
+{% if tv_guide %}{# Optional guide. Opened only by rei-tv-guide.js; it spotlights the real controls and never presses them. #}
+<dialog class="rtv-guide" id="rtv-guide" aria-labelledby="rtv-guide-h">
+<div class="rtv-guide-spot" aria-hidden="true"></div>
+<div class="rtv-guide-pointer" aria-hidden="true"></div>
+<div class="rtv-guide-panel">
+<p class="lbl rtv-guide-label" id="rtv-guide-h">how it works</p>
+<div class="rtv-guide-steps">
+<section class="rtv-guide-step" data-tv-guide-step data-target="#rtv-sound" data-fallback="#rtv-screen"><h2>On air</h2><p>Everyone watches the same broadcast.<span data-tv-guide-when="target"> Tap to turn sound on or off.</span></p></section>
+<section class="rtv-guide-step" data-tv-guide-step data-target="#rtv-stack .rtv-tape:not(.is-gone)" hidden><h2>Tapes</h2><p>Tap a question tape. Skip and Back move between people’s answers.</p></section>
+<section class="rtv-guide-step" data-tv-guide-step data-target="#rtv-tbar .live" hidden><h2>LIVE</h2><p>LIVE puts the tape back and returns to the broadcast.</p></section>
+</div>
+<p class="rtv-guide-hint">Close to try it.</p>
+<p class="rtv-sr rtv-guide-progress" aria-live="polite"></p>
+<p class="rtv-guide-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></p>
+<div class="rtv-guide-actions">
+<button class="button secondary sm" type="button" data-tv-guide-skip>skip</button>
+<button class="button sm" type="button" data-tv-guide-next>next</button>
+<button class="button sm" type="button" data-tv-guide-done hidden>done</button>
+</div>
+</div>
+</dialog>{% endif %}
 <p class="rtv-sr" id="rtv-announce" role="status" aria-live="polite"></p>
 <script type="application/json" id="rtv-data">{{ payload|tojson }}</script>
 <i id="motion-ready" hidden></i>

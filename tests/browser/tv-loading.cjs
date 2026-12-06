@@ -18,6 +18,8 @@ const FILM = '**/media/editorial-video/*/film.mp4';
 
 async function open(browser, name, route) {
   const context = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true});
+  // This suite exercises the player. First-visit onboarding has its own interaction checks.
+  await context.addInitScript(() => localStorage.setItem('rei-guide:tv-v1', 'dismissed'));
   if (process.env.TV_JS_FILE) {
     const body = fs.readFileSync(process.env.TV_JS_FILE);
     await context.route('**/static/rei-tv.js*', (r) => r.fulfill({status: 200, contentType: 'text/javascript', body}));
