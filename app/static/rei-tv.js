@@ -145,7 +145,9 @@ function boot() {
     notice: '',
     noticeUntil: 0,
     needTap: false,
-    lost: false,        // file missing / decode error
+    lost: false,        // file missing / decode error, or a dropped connection after its retries
+    weak: false,        // slow or flaky connection: still loading or retrying, not lost
+    attempt: 0,         // automatic retries used by the current load
     playing: false,
     loading: false,
     snowMin: 0, snowCap: 0, snowing: false, snowHold: false,
@@ -237,9 +239,11 @@ function boot() {
   }
 
   // Load `film` at `offset` seconds. play=false leaves it parked (rewind keeps stepping from there).
-  function loadFilm(film, offset, play = true) {
+  // attempt > 0 only for the automatic retries below; every other load starts a fresh retry budget.
+  function loadFilm(film, offset, play = true, attempt = 0) {
     const retry = S.lost;
     S.loadSeq++;
+    S.attempt = attempt; if (!attempt) S.weak = false;
     S.lost = false; S.lostReason = ''; S.ended = false; S.needTap = false; S.playing = false;
     S.pendingOffset = Math.max(0, offset); S.pendingPlay = play;
     S.loading = play;
@@ -285,7 +289,7 @@ function boot() {
   video.addEventListener('playing', () => {
     if (!S.pendingPlay) { video.pause(); return; }
     clearTimeout(loadWatch); S.loading = false; S.lost = false; S.lostReason = '';
-    S.playing = true; S.needTap = false;
+    S.playing = true; S.needTap = false; S.weak = false;
     if (S.mode !== 'off') S.snowHold = false;
     snowRelease(); render();
   });
@@ -301,23 +305,44 @@ function boot() {
   video.addEventListener('pause', () => { S.playing = false; render(); });
   video.addEventListener('ended', onEnded);
   // MediaError codes: 1 aborted (we replaced the source ourselves: ignore), 2 network, 3 decode, 4 source missing / unsupported.
+  // A dropped phone connection reports 2, or 4 when the very first request fails, so those two get RETRY_MS.length
+  // quiet reloads before the screen says NO SIGNAL with the honest reason. A decode error is never retried.
   const ERR_TEXT = { 2: 'network error', 3: 'decode error', 4: 'file missing or unsupported' };
+  const RETRY_MS = [1500, 4000];
   video.addEventListener('error', () => {
     if (!video.getAttribute('src')) return;
     const code = video.error ? video.error.code : 0;
     if (code === 1) return;
+    if ((code === 2 || code === 4) && S.pendingPlay && S.attempt < RETRY_MS.length) { retryLater(); return; }
     fail(ERR_TEXT[code] || 'unknown error');
   });
   // The picture counts as up only on the `playing` event (frames are really rolling), never on metadata alone.
-  // If a load never gets there, say so instead of sitting on static forever.
+  // A slow phone can take longer than 20s to deliver the first bytes; that is still loading, not a lost signal,
+  // so the watch only says so on the glass and lets the request finish.
+  // loadWatch holds the one pending automatic timer of the current load (slow notice or retry): anything that
+  // clears it, a newer load (loadSeq) or pause/stop/rewind (pendingPlay) cancels that automatic work.
   let loadWatch = 0;
   function watchLoad() {
     clearTimeout(loadWatch);
     const seq = S.loadSeq;
     loadWatch = setTimeout(() => {
-      if (seq !== S.loadSeq || S.mode === 'off' || S.playing || S.needTap || S.lost || !S.pendingPlay || document.hidden) return;
-      fail('video took too long to load');
+      if (seq !== S.loadSeq || S.mode === 'off' || S.playing || S.needTap || S.lost || !S.pendingPlay) return;
+      S.weak = true; render();
     }, 20000);
+  }
+  function retryLater() {
+    const seq = S.loadSeq; const attempt = S.attempt + 1;
+    const film = S.mode === 'tape' ? S.film : S.cur && S.cur.film;
+    const at = video.currentTime || S.pendingOffset;
+    clearTimeout(loadWatch);
+    S.loading = true; S.playing = false; S.weak = true;
+    loadWatch = setTimeout(() => {
+      if (seq !== S.loadSeq || !S.pendingPlay || S.mode === 'off' || !film) return;
+      const a = S.mode === 'live' && S.isLive ? airingAt(channels[S.ch], bnow()) : null;
+      if (a) { S.cur = a; loadFilm(a.film, a.offset, true, attempt); } else loadFilm(film, at, true, attempt);
+      render();
+    }, RETRY_MS[S.attempt]);
+    render();
   }
   function fail(reason) {
     clearTimeout(loadWatch);
@@ -378,7 +403,7 @@ function boot() {
     stopRewind();
     video.playbackRate = 1;
     if (!a) { tuneLive(S.ch); return; }
-    if (S.cur && S.loadedSrc === a.film.src && video.readyState >= 1 && !S.lost) {
+    if (S.cur && S.loadedSrc === a.film.src && video.readyState >= 1 && !S.lost && !video.error) {
       S.cur = a; S.flashUntil = performance.now() + 2500;
       S.playing = !video.paused && !video.ended;
       S.loading = !S.playing; watchLoad();
@@ -568,7 +593,7 @@ function boot() {
     S.needTap = false;
     if (c === 'play') {
       S.pendingPlay = true;
-      if (S.lost) {
+      if (S.lost || video.error) { // lost, or paused while a retry was pending: Play reloads now with a fresh budget
         if (S.mode === 'live' && S.isLive) { goLive(); return; }
         S.cmd = 'play'; video.playbackRate = 1; stopRewind();
         loadFilm(S.mode === 'tape' ? S.film : S.cur.film, video.currentTime || S.pendingOffset, true);
@@ -625,10 +650,11 @@ function boot() {
         }
       }
     }
-    if (S.lost && S.mode === 'live' && S.isLive && S.cmd === 'play' && now - S.lostAt >= 10000) { // retry only while the viewer wants LIVE
-      S.lastDrift = now;
+    // Lost on LIVE (retries used up): the next programme gets a fresh try. The same file is not reloaded on a timer
+    // forever; Play or LIVE retries it at once.
+    if (S.lost && S.mode === 'live' && S.isLive && S.cmd === 'play' && S.cur) {
       const a = airingAt(channels[S.ch], bnow());
-      if (a) { S.cur = a; loadFilm(a.film, a.offset, true); }
+      if (a && a.start !== S.cur.start) { S.lastDrift = now; S.cur = a; loadFilm(a.film, a.offset, true); }
     }
   }
 
@@ -700,6 +726,7 @@ function boot() {
     else if (S.lost) bl = 'no signal. press play to retry.';
     else if (S.mode === 'tape' && S.ended) bl = 'be kind. please rewind.';
     else if (now < S.noticeUntil) bl = S.notice;
+    else if (S.weak && S.loading) bl = 'weak signal. still tuning in.';
     else if (flash && S.mode === 'tape' && S.seq) bl = `${S.seq.items[S.seq.pos].n} / ${S.seq.items[S.seq.pos].of}`; // the question is in the deck panel, not on the glass
     else if (flash) bl = `${S.mode === 'tape' ? 'TAPE' : ch().name.toUpperCase()} · ${title}`;
     setText(osd.bl, 'bl', bl);
