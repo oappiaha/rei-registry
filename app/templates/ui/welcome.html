@@ -1,10 +1,13 @@
 {# Signed-out welcome for /login and /join: one picture, one form. The form is the
    existing POST /join (name, email, csrf, optional room_emails); the consent box is optional and
    checked by default, and the account never depends on it. Returning members use /login?signin=1.
-   Optional phone (international format). On a 422 the server passes signup_values {name,email,phone,room_emails}
-   and phone_error; values are re-filled (autoescaped) and the consent box keeps what was submitted. #}
+   Optional phone: a native country-code picker (phone_country, ISO region; US by default) beside a national number
+   (a full +international paste also works). On a 422 the server passes signup_values {name,email,phone,phone_country,
+   room_emails} and phone_error; values are re-filled (autoescaped) and the consent box keeps what was submitted. #}
 {%- set sv = signup_values|default(none) -%}
 {%- set perr = phone_error|default(none) -%}
+{%- set phone_regions = phone_countries|default([])|map(attribute='region')|list -%}
+{%- set pc = sv.phone_country if sv and sv.phone_country in phone_regions else 'US' -%}
 <section class="gw" aria-labelledby="gw-title">
 <figure class="gw-figure"><img src="/static/aw26/intro/image-01.webp" alt="" width="540" height="720" fetchpriority="high"></figure>
 <div class="gw-copy">
@@ -15,8 +18,9 @@
 <input type="hidden" name="csrf" value="{{ csrf }}">
 <label for="name">name</label><input id="name" name="name" maxlength="100" required autocomplete="given-name"{% if sv %} value="{{ sv.name or '' }}"{% endif %}>
 <label for="email">email</label><input id="email" name="email" type="email" maxlength="320" required autocomplete="email" aria-describedby="gw-note"{% if sv %} value="{{ sv.email or '' }}"{% endif %}>
-<label for="phone">phone (optional)</label><input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+1 212 555 0123" aria-describedby="{% if perr %}gw-phone-error {% endif %}gw-phone-hint"{% if perr %} aria-invalid="true"{% endif %}{% if sv %} value="{{ sv.phone or '' }}"{% endif %}>
-{% if perr %}<p class="small gw-error" id="gw-phone-error">{{ perr }}</p>{% endif %}<p class="small gw-hint" id="gw-phone-hint">with your country code</p>
+<label for="phone">phone (optional)</label>
+<div class="gw-phone"><label class="gw-sr" for="phone_country">country code</label><select id="phone_country" name="phone_country" autocomplete="tel-country-code">{% for c in phone_countries|default([]) %}<option value="{{ c.region }}"{% if c.region == pc %} selected{% endif %}>+{{ c.dial_code }} {{ c.label }}</option>{% endfor %}</select><input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel-national" placeholder="2125550123"{% if perr %} aria-describedby="gw-phone-error" aria-invalid="true"{% endif %}{% if sv %} value="{{ sv.phone or '' }}"{% endif %}></div>
+{% if perr %}<p class="small gw-error" id="gw-phone-error">{{ perr }}</p>{% endif %}
 <label class="choice"><input type="checkbox" name="room_emails" value="yes"{% if (sv.room_emails if sv else true) %} checked{% endif %}>{{ consent_text }}</label>
 <button class="button wide" type="submit" data-busy="sending your link…">join</button>
 </form>
